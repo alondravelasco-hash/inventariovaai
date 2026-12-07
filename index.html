@@ -1251,51 +1251,6 @@
         notes: 'Factura F2066 YOVSOL ($6,839.00 + IVA = $7,933.24 MXN). Panel VA Curvo 1800R, 1ms, HDMI/DisplayPort. Entregado a Doctora Patricia.'
       },
       {
-        id: 'VAAI-07',
-        name: 'Lenovo LOQ Tower 26ADR10',
-        brand: 'Lenovo',
-        category: 'Cómputo & PC',
-        model: 'MTM 91DF001WLD (AMD • 32GB RAM • 1TB SSD)',
-        serial: 'PENDIENTE-LOQ-02',
-        upc: '199271911631',
-        assignee: 'UDG CGSAIT VAAI',
-        stock: 1,
-        price: 'Pendiente',
-        internalTag: 'LOQ Tower #2 • Serie Pendiente',
-        origin: 'China',
-        notes: 'Unidad #2 de Lenovo LOQ Tower 26ADR10 (MTM 91DF001WLD). Pendiente capturar número de serie de etiqueta física.'
-      },
-      {
-        id: 'VAAI-08',
-        name: 'Lenovo LOQ Tower 26ADR10',
-        brand: 'Lenovo',
-        category: 'Cómputo & PC',
-        model: 'MTM 91DF001WLD (AMD • 32GB RAM • 1TB SSD)',
-        serial: 'PENDIENTE-LOQ-03',
-        upc: '199271911631',
-        assignee: 'UDG CGSAIT VAAI',
-        stock: 1,
-        price: 'Pendiente',
-        internalTag: 'LOQ Tower #3 • Serie Pendiente',
-        origin: 'China',
-        notes: 'Unidad #3 de Lenovo LOQ Tower 26ADR10 (MTM 91DF001WLD). Pendiente capturar número de serie de etiqueta física.'
-      },
-      {
-        id: 'VAAI-09',
-        name: 'Monitor LCD LG 34" UltraWide',
-        brand: 'LG Electronics',
-        category: 'Monitores LG',
-        model: '34G600A-B (34G600A-BB.AWMRMKN)',
-        serial: '507NTABKP104',
-        upc: '8806096463185',
-        assignee: 'Doctora Patricia',
-        stock: 1,
-        price: 'Pendiente',
-        internalTag: 'Monitor 34G600A #1',
-        origin: 'China',
-        notes: 'Monitor de LCD 19V 3.0A, etiqueta NOM MEZ67149113. Entregado a Doctora Patricia.'
-      },
-      {
         id: 'VAAI-10',
         name: 'Monitor LCD LG 34" UltraWide',
         brand: 'LG Electronics',
@@ -1501,9 +1456,27 @@
     // =========================================================
     // CACHÉ LOCAL Y SINCRONIZACIÓN EN TIEMPO REAL (CLOUD / FIRESTORE)
     // =========================================================
+    function deduplicateProducts(list) {
+      const seenIds = new Set();
+      const seenSerials = new Set();
+      const clean = [];
+      for (const item of list) {
+        if (!item || !item.id) continue;
+        const normId = String(item.id).trim().toUpperCase();
+        const normSerial = String(item.serial || '').trim().toUpperCase();
+        if (seenIds.has(normId)) continue;
+        if (normSerial && !normSerial.startsWith('PENDIENTE') && seenSerials.has(normSerial)) continue;
+        seenIds.add(normId);
+        if (normSerial) seenSerials.add(normSerial);
+        clean.push(item);
+      }
+      return clean;
+    }
+
     function saveLocalFallback() {
       try {
-        localStorage.setItem('inventario_vaai_udg_cache_v1', JSON.stringify(state.products));
+        state.products = deduplicateProducts(state.products);
+        localStorage.setItem('inventario_vaai_udg_cache_v2', JSON.stringify(state.products));
       } catch (err) {
         // Ignorar si el navegador restringe almacenamiento en iframe
       }
@@ -1511,22 +1484,27 @@
 
     function loadLocalFallback() {
       try {
-        const raw = localStorage.getItem('inventario_vaai_udg_cache_v1');
+        localStorage.removeItem('inventario_vaai_udg_cache_v1');
+        const raw = localStorage.getItem('inventario_vaai_udg_cache_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            const loqCount = parsed.filter((item) => String(item.name || '').includes('LOQ Tower')).length;
-            const hasPendingLoq = parsed.some((item) => String(item.serial || '').startsWith('PENDIENTE-LOQ'));
-            if ((parsed.length === 9 && loqCount === 1) || hasPendingLoq) {
+            const clean = deduplicateProducts(parsed);
+            const loqCount = clean.filter((item) => String(item.name || '').includes('LOQ Tower')).length;
+            const hasPendingLoq = clean.some((item) => String(item.serial || '').startsWith('PENDIENTE-LOQ'));
+            if ((clean.length === 9 && loqCount === 1) || hasPendingLoq) {
               state.products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
               saveLocalFallback();
             } else {
-              state.products = parsed;
+              state.products = clean;
             }
           }
+        } else {
+          state.products = deduplicateProducts(JSON.parse(JSON.stringify(INITIAL_PRODUCTS)));
+          saveLocalFallback();
         }
       } catch (err) {
-        // Mantener INITIAL_PRODUCTS si no hay caché accesible
+        state.products = deduplicateProducts(JSON.parse(JSON.stringify(INITIAL_PRODUCTS)));
       }
     }
 
@@ -1606,18 +1584,19 @@
                 cloudItems.push(docSnap.data());
               });
               cloudItems.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+              const uniqueCloudItems = deduplicateProducts(cloudItems);
 
-              // Si la nube aún tenía los 9 ítems iniciales (solo 1 Lenovo LOQ Tower), actualizar a los 11 ítems completos
-              const cloudLoqCount = cloudItems.filter((item) => String(item.name || '').includes('LOQ Tower')).length;
-              const cloudHasPendingLoq = cloudItems.some((item) => String(item.serial || '').startsWith('PENDIENTE-LOQ'));
-              if ((cloudItems.length === 9 && cloudLoqCount === 1) || cloudHasPendingLoq) {
+              // Si la nube aún tenía los 9 ítems iniciales o registros pendientes antiguos, actualizar a los 11 ítems completos
+              const cloudLoqCount = uniqueCloudItems.filter((item) => String(item.name || '').includes('LOQ Tower')).length;
+              const cloudHasPendingLoq = uniqueCloudItems.some((item) => String(item.serial || '').startsWith('PENDIENTE-LOQ'));
+              if ((uniqueCloudItems.length === 9 && cloudLoqCount === 1) || cloudHasPendingLoq || uniqueCloudItems.length !== cloudItems.length) {
                 for (const item of INITIAL_PRODUCTS) {
                   await setDoc(doc(colRef, item.id), item);
                 }
                 return;
               }
 
-              state.products = cloudItems;
+              state.products = uniqueCloudItems;
               saveLocalFallback();
               updateCloudStatusUI(true, 'Nube Sincronizada');
               renderAll();
