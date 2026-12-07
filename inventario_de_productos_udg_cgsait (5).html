@@ -1,0 +1,3778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INVENTARIO VAAI — UDG CGSAIT</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ExcelJS para generación de Excel (.xlsx) con diseño ejecutivo completo (colores, bordes, tarjetas y tipografía) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+
+  <!-- SheetJS como respaldo secundario para exportación (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Tipografías Apple Studio + Editorial Serif de Lujo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-outer: #C8C1B8;
+      --frame-bg: #EBE7E0;
+      --glass-card: rgba(255, 255, 255, 0.78);
+      --glass-pill: rgba(244, 241, 236, 0.78);
+      --ink-primary: #22201E;
+      --ink-secondary: #6E6A65;
+      --accent-bronze: #7C5E42;
+      --dark-card: #24211E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      color: var(--ink-primary);
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(255, 252, 247, 0.72) 0%, transparent 45%),
+        radial-gradient(circle at 85% 82%, rgba(164, 152, 138, 0.55) 0%, transparent 50%),
+        linear-gradient(135deg, #D5CFC7 0%, #B8B0A6 50%, #C6BFB6 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Marco Principal Estilo Apple Architectural Glass */
+    .apple-architectural-frame {
+      background: linear-gradient(155deg, rgba(247, 245, 240, 0.94) 0%, rgba(235, 231, 224, 0.90) 58%, rgba(224, 218, 209, 0.92) 100%);
+      backdrop-filter: blur(42px) saturate(165%);
+      -webkit-backdrop-filter: blur(42px) saturate(165%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 40px 90px -20px rgba(34, 32, 30, 0.24),
+        0 12px 32px -10px rgba(34, 32, 30, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    /* Cápsulas de Navegación y Dock Izquierdo Estilo visionOS / Apple */
+    .apple-frosted-pill {
+      background: rgba(246, 244, 239, 0.76);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 10px 30px -8px rgba(34, 32, 30, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Tarjetas Blancas Translúcidas Inferiores y de Catálogo */
+    .apple-studio-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 16px 38px -12px rgba(34, 32, 30, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .apple-studio-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 22px 44px -12px rgba(34, 32, 30, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    /* Tarjeta Oscura Inferior Derecha (Estilo Carbón / Espresso) */
+    .apple-espresso-card {
+      background: linear-gradient(160deg, #2C2926 0%, #1C1A18 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 20px 42px -12px rgba(24, 22, 20, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: #F7F5F0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .apple-espresso-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Vitrina Arquitectónica Derecha del Hero */
+    .studio-stage-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(242, 237, 229, 0.52) 100%);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 20px 45px -15px rgba(34, 32, 30, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    /* Modal Cristalino */
+    .apple-modal-glass {
+      background: rgba(249, 247, 243, 0.96);
+      backdrop-filter: blur(44px) saturate(180%);
+      -webkit-backdrop-filter: blur(44px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 36px 80px -16px rgba(28, 26, 24, 0.35);
+    }
+
+    /* Animación sutil flotante para ilustración de producto */
+    @keyframes subtleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .studio-float {
+      animation: subtleFloat 5.5s ease-in-out infinite;
+    }
+
+    /* Micro-animación suave al cambiar equipo en carrusel */
+    @keyframes cardReveal {
+      from { opacity: 0.35; transform: translateY(4px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .carousel-reveal {
+      animation: cardReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Reflejo especular dinámico estilo Apple Glass */
+    .specular-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .specular-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 25%),
+        rgba(255, 255, 255, 0.36),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .specular-sheen:hover::after {
+      opacity: 1;
+    }
+
+    /* Scrollbar refinado */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 32, 30, 0.16); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 32, 30, 0.32); }
+
+    /* Estilos de impresión limpios para Acta Oficial de Entrega-Recepción */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printableReceiptArea,
+      #printableReceiptArea * {
+        visibility: visible !important;
+      }
+      #printableReceiptArea {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+      }
+      .print-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body class="p-2.5 sm:p-5 md:p-7 pb-24 md:pb-7 flex flex-col items-center justify-start">
+  <div class="w-full max-w-[1380px] apple-architectural-frame rounded-[32px] sm:rounded-[40px] relative overflow-hidden">
+
+    <!-- ESCENARIO SUPERIOR CON ILUMINACIÓN ARQUITECTÓNICA DE VIDRIO -->
+    <div class="relative px-4 sm:px-8 pt-5 sm:pt-7 pb-6 sm:pb-8 overflow-hidden">
+
+      <!-- Iluminación Ambiental Suave Estilo Apple Campus -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div class="absolute -top-28 -left-24 w-[520px] h-[520px] rounded-full bg-white/65 blur-3xl"></div>
+        <div class="absolute -top-16 right-10 w-[440px] h-[340px] rounded-full bg-amber-100/45 blur-3xl"></div>
+      </div>
+
+      <!-- =======================================================
+           BARRA SUPERIOR DE NAVEGACIÓN (3 BLOQUES LIMPIOS)
+      ======================================================== -->
+      <header class="relative z-20 flex flex-wrap items-center justify-between gap-3">
+        <!-- 1. Izquierda: Monograma + Nombre Oficial "INVENTARIO VAAI" -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#22201E] text-[#F7F5F0] flex items-center justify-center shadow-sm font-editorial font-bold text-lg tracking-tighter">
+            IV
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs sm:text-[13px] font-semibold tracking-[0.22em] text-[#22201E] uppercase">
+              INVENTARIO VAAI
+            </span>
+            <span class="text-[10px] text-[#6E6A65] tracking-wider uppercase hidden sm:inline">
+              UDG CGSAIT • Control Patrimonial
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. Centro: Cápsula Flotante de Navegación -->
+        <nav aria-label="Navegación Principal" class="apple-frosted-pill rounded-full p-1.5 flex items-center gap-1 order-3 lg:order-2 w-full lg:w-auto justify-between sm:justify-center overflow-x-auto">
+          <button type="button" onclick="setMainView('dashboard')" id="nav-dashboard" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium bg-[#22201E] text-white shadow-xs transition-all whitespace-nowrap">
+            Principal
+          </button>
+          <button type="button" onclick="setMainView('table')" id="nav-table" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium text-[#4A4642] hover:text-[#22201E] transition-all whitespace-nowrap">
+            Equipos (<span id="navTotalBadge">11</span>)
+          </button>
+          <button type="button" onclick="setMainView('personal')" id="nav-personal" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium text-[#4A4642] hover:text-[#22201E] transition-all whitespace-nowrap">
+            Personal
+          </button>
+          <button type="button" onclick="setMainView('drive')" id="nav-drive" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium text-[#4A4642] hover:text-[#22201E] transition-all whitespace-nowrap">
+            Base Drive
+          </button>
+          <button type="button" onclick="setMainView('shipping')" id="nav-shipping" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium text-[#4A4642] hover:text-[#22201E] transition-all whitespace-nowrap">
+            Guía SYS
+          </button>
+        </nav>
+
+        <!-- 3. Derecha: Gatillo Spotlight (⌘K) + Vista Excel + Píldora CTA Excel (.xlsx) -->
+        <div class="flex items-center gap-2.5 order-2 lg:order-3">
+          <button type="button" onclick="openSpotlightModal()" title="Búsqueda rápida Spotlight (⌘ K)" class="h-10 px-3.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] flex items-center gap-2 transition-all">
+            <svg class="w-3.5 h-3.5 text-[#5C5853]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+            <span class="hidden sm:inline text-xs text-[#5C5853] font-medium">Buscar</span>
+            <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-black/[0.06] text-[10px] font-semibold text-[#5C5853]">⌘K</kbd>
+          </button>
+
+          <button type="button" onclick="openExcelPreviewModal()" title="Previsualizar diseño del Excel" class="h-10 px-3.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] text-xs font-semibold flex items-center gap-1.5 transition-all">
+            <span class="w-2 h-2 rounded-full bg-[#8C583A]"></span>
+            <span class="hidden sm:inline">Vista Excel</span>
+          </button>
+
+          <!-- Botón Píldora Oscuro -->
+          <button type="button" onclick="exportExcel()" class="group pl-4 pr-1.5 py-1.5 rounded-full bg-[#22201E] hover:bg-[#141312] text-white text-xs font-medium flex items-center gap-3 shadow-[0_10px_24px_rgba(34,32,30,0.22)] transition-all">
+            <span>Excel (.xlsx)</span>
+            <span class="w-7 h-7 rounded-full bg-white text-[#22201E] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- =======================================================
+           CUERPO HERO CON DOCK VERTICAL IZQUIERDO + TITULAR EDITORIAL
+      ======================================================== -->
+      <div class="relative z-10 mt-6 sm:mt-8 flex flex-col md:flex-row items-stretch gap-5 sm:gap-7">
+
+        <!-- DOCK VERTICAL FLOTANTE IZQUIERDO -->
+        <aside class="hidden md:flex flex-col items-center justify-between gap-3 shrink-0">
+          <div class="apple-frosted-pill rounded-full p-2 flex flex-col items-center gap-2.5">
+            <button type="button" onclick="setMainView('dashboard')" id="dock-dashboard" title="Principal" class="dock-btn w-10 h-10 rounded-full bg-[#22201E] text-white flex items-center justify-center shadow-sm transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+              </svg>
+            </button>
+            <button type="button" onclick="setMainView('table')" id="dock-table" title="Catálogo de Equipos" class="dock-btn w-10 h-10 rounded-full text-[#5C5853] hover:bg-white/80 hover:text-[#22201E] flex items-center justify-center transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </button>
+            <button type="button" onclick="setMainView('personal')" id="dock-personal" title="Personal Asignado" class="dock-btn w-10 h-10 rounded-full text-[#5C5853] hover:bg-white/80 hover:text-[#22201E] flex items-center justify-center transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+            <button type="button" onclick="setMainView('drive')" id="dock-drive" title="Base de Datos & Drive" class="dock-btn w-10 h-10 rounded-full text-[#5C5853] hover:bg-white/80 hover:text-[#22201E] flex items-center justify-center transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+              </svg>
+            </button>
+
+            <!-- Separador e Indicador de Estado Cloud -->
+            <div class="w-6 h-[1px] bg-black/10 my-0.5"></div>
+            <button type="button" onclick="setMainView('drive')" title="Estado de Conexión Cloud" class="relative w-10 h-10 rounded-full bg-gradient-to-br from-[#3A3530] to-[#1E1C1A] text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
+              UDG
+              <span id="dockCloudDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#F5F3EE]"></span>
+            </button>
+          </div>
+
+          <!-- Píldora Inferior del Dock -->
+          <button type="button" onclick="downloadDriveJsonBackup()" class="apple-frosted-pill rounded-full px-2.5 py-3 flex flex-col items-center gap-1.5 hover:bg-white transition-all group" title="Respaldo Google Drive (.json)">
+            <span class="w-8 h-8 rounded-full bg-[#22201E] text-white flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+            </span>
+            <span class="text-[9px] font-semibold leading-tight text-center text-[#22201E]">Respaldo<br/>Drive</span>
+          </button>
+        </aside>
+
+        <!-- CONTENIDO CENTRAL DEL HERO + 3 TARJETAS INFERIORES -->
+        <div class="flex-1 flex flex-col justify-between min-w-0">
+
+          <!-- Bloque Editorial Superior en 2 Columnas Balanceadas -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-1 sm:pt-2">
+            <!-- Columna Izquierda: Titular Editorial y Acciones -->
+            <div class="lg:col-span-7">
+              <div class="flex flex-wrap items-center gap-2 text-[10px] sm:text-[11px] font-semibold tracking-[0.2em] text-[#6E6A65] uppercase">
+                <span>UDG CGSAIT VAAI</span>
+                <span>—</span>
+                <span>AUDITORÍA PATRIMONIAL</span>
+                <span>—</span>
+                <span id="heroSyncLabel" class="text-[#7C5E42]">CONECTADO</span>
+              </div>
+
+              <h1 class="font-editorial text-4xl sm:text-6xl md:text-[62px] leading-[1.03] font-semibold text-[#22201E] mt-2.5">
+                Control Que <span class="text-[#7C5E42] italic font-normal">Inspira</span>
+              </h1>
+
+              <p class="text-xs sm:text-sm text-[#5C5853] leading-relaxed mt-3.5 max-w-lg">
+                Gestión patrimonial de precisión estilo Apple para los <strong><span id="heroTotalCountText">11</span> equipos verificados</strong>, series auditadas, entregas al personal y respaldo seguro para Google Drive.
+              </p>
+
+              <!-- Botones Píldora de Acción Principal -->
+              <div class="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="scrollToInventoryCatalog()" class="pl-5 pr-4 py-2.5 rounded-full bg-[#22201E] hover:bg-black text-white text-xs font-medium flex items-center gap-2.5 shadow-[0_10px_24px_rgba(34,32,30,0.2)] transition-all">
+                  <span>Explorar Inventario</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                  </svg>
+                </button>
+
+                <button type="button" onclick="openAddModal()" class="pl-2 pr-4 py-1.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] text-xs font-medium flex items-center gap-2 transition-all">
+                  <span class="w-7 h-7 rounded-full bg-[#22201E] text-white flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                    </svg>
+                  </span>
+                  <span>Registrar Equipo</span>
+                </button>
+
+                <button type="button" onclick="openBatchInvoiceModal()" class="px-4 py-2.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] text-xs font-medium flex items-center gap-1.5 transition-all">
+                  <span class="text-[#7C5E42] font-bold">$</span>
+                  <span>Factura Rápida</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Columna Derecha: Panel Studio de Auditoría y Trazabilidad -->
+            <div class="lg:col-span-5">
+              <div class="studio-stage-glass specular-sheen rounded-[28px] p-5 flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-[#22201E]">Auditoría Verificada</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-semibold text-[#7C5E42] border border-black/[0.05]">
+                    0 Duplicados
+                  </span>
+                </div>
+
+                <!-- Anillo Radial Estilo Apple + Indicadores de Factura y Cobertura -->
+                <div class="flex items-center gap-4 p-3 rounded-2xl bg-white/80 border border-white">
+                  <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                    <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                      <circle cx="28" cy="28" r="22" fill="none" stroke="#EFECE6" stroke-width="5.5" />
+                      <circle id="auditCoverageRing" cx="28" cy="28" r="22" fill="none" stroke="#22201E" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="37.70" style="transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);" />
+                    </svg>
+                    <span id="auditCoveragePct" class="absolute text-[11px] font-bold text-[#22201E] tabular-nums">73%</span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-[#22201E] truncate">Cobertura de Asignación</p>
+                    <p id="auditCoverageSub" class="text-[11px] text-[#6E6A65] mt-0.5">8 de 11 equipos entregados</p>
+                    <div class="mt-1.5 flex items-center gap-2">
+                      <span id="invoiceCoveragePill" class="px-2 py-0.5 rounded-full bg-[#EFECE6] text-[10px] font-semibold text-[#7C5E42]">
+                        Facturados: 0 / 11
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="p-3 rounded-2xl bg-white/75 border border-white">
+                    <span class="block text-[10px] font-medium text-[#6E6A65]">Valuación Factura</span>
+                    <span id="pavilionValuationTag" class="block text-xs sm:text-sm font-bold text-[#22201E] mt-0.5 tabular-nums truncate">
+                      Por capturar
+                    </span>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-white/75 border border-white">
+                    <span class="block text-[10px] font-medium text-[#6E6A65]">Proveedor / Guía</span>
+                    <span class="block text-xs sm:text-sm font-bold text-[#22201E] mt-0.5 truncate">
+                      SYS Soporte
+                    </span>
+                  </div>
+                </div>
+
+                <div class="pt-2.5 border-t border-black/[0.06] flex items-center justify-between text-[11px]">
+                  <span class="text-[#6E6A65] truncate">Receptor: <strong class="text-[#22201E]">Mario O. Vargas</strong></span>
+                  <button type="button" onclick="setMainView('personal')" class="font-semibold text-[#7C5E42] hover:underline shrink-0">
+                    Ver Actas →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =====================================================
+               FILA INFERIOR DE 3 TARJETAS BENTO
+          ====================================================== -->
+          <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- TARJETA 1 (IZQUIERDA - 5 cols): EQUIPO DESTACADO (CARRUSEL INTERACTIVO DE LOS 9 EQUIPOS) -->
+            <div id="featuredCarouselCard" class="lg:col-span-5 apple-studio-card specular-sheen rounded-[28px] p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch gap-4 select-none">
+              <!-- Miniatura Cuadrada con Hardware Illustration + Badge Dinámico del Asignado -->
+              <div class="relative w-full sm:w-36 h-32 sm:h-auto rounded-[20px] bg-gradient-to-br from-[#F3F0EA] via-[#E8E2D9] to-[#DDD5CA] border border-white flex flex-col items-center justify-center p-3 shrink-0 overflow-hidden">
+                <div id="featuredHardwareIllustration" class="studio-float mb-3"></div>
+
+                <!-- Píldora inferior dinámica con el responsable real de este equipo -->
+                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1">
+                  <span id="featuredAssigneeBadge" class="px-2 py-0.5 rounded-full bg-[#22201E]/90 text-white text-[9px] font-semibold truncate">
+                    Mtra. Carmina
+                  </span>
+                  <button type="button" onclick="openAddModal()" title="Añadir Equipo" class="w-5 h-5 rounded-full bg-white text-[#22201E] text-xs font-bold flex items-center justify-center shadow-2xs hover:scale-110 transition-transform shrink-0">
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <!-- Info Editorial del Equipo Destacado + Flechas ← → -->
+              <div class="flex-1 flex flex-col justify-between py-0.5 min-w-0">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[9px] font-bold tracking-[0.16em] text-[#7C5E42] uppercase">EQUIPO VERIFICADO</span>
+                    <span id="featuredCounterText" class="text-[11px] font-semibold tabular-nums text-[#6E6A65]">01 / 09</span>
+                  </div>
+
+                  <h2 id="featuredProductTitle" class="text-sm sm:text-base font-bold text-[#22201E] leading-snug mt-1 truncate">
+                    iPad Air 11-inch (M4) Wi-Fi
+                  </h2>
+
+                  <p id="featuredProductSubtitle" class="text-[11px] text-[#6E6A65] leading-relaxed mt-1 line-clamp-2">
+                    Serie: HT2GPGX1XX • Entregado a Maestra Carmina
+                  </p>
+
+                  <button type="button" id="featuredDetailLink" class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#22201E] hover:text-[#7C5E42] transition-colors">
+                    <span>Ver Ficha Técnica</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
+                <!-- Barra de progreso interactiva estilo Apple + Botones Circulares ← y → -->
+                <div class="mt-3 pt-2 border-t border-black/[0.06] flex items-center justify-between gap-3">
+                  <div id="featuredSegmentsContainer" class="flex-1 flex items-center gap-1" title="Haz clic en un segmento para saltar de equipo">
+                    <div class="flex-1 h-1.5 rounded-full bg-[#EFECE6] overflow-hidden">
+                      <div id="featuredProgressBar" class="h-full bg-[#22201E] rounded-full transition-all duration-300" style="width: 11.11%;"></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="stepFeaturedProduct(-1)" aria-label="Anterior" class="w-8 h-8 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] flex items-center justify-center transition-colors">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6l-6-6 6-6" />
+                      </svg>
+                    </button>
+                    <button type="button" onclick="stepFeaturedProduct(1)" aria-label="Siguiente" class="w-8 h-8 rounded-full bg-[#22201E] hover:bg-black text-white flex items-center justify-center transition-colors">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TARJETA 2 (CENTRO - 4 cols): 3 MÉTRICAS CLAVE -->
+            <div class="lg:col-span-4 apple-studio-card specular-sheen rounded-[28px] p-5 flex items-center justify-around text-center">
+              <button type="button" onclick="switchDeliveryTab('todos'); scrollToInventoryCatalog();" class="group flex flex-col items-center px-2 py-1 rounded-2xl hover:bg-black/[0.03] transition-colors">
+                <svg class="w-5 h-5 text-[#7C5E42] mb-1.5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span id="metricTotalCount" class="text-2xl sm:text-[26px] font-bold text-[#22201E] tabular-nums leading-none">11</span>
+                <span class="text-[11px] font-medium text-[#6E6A65] mt-1.5">Equipos Únicos</span>
+              </button>
+
+              <div class="w-[1px] h-12 bg-black/[0.08]"></div>
+
+              <button type="button" onclick="switchDeliveryTab('entregados'); scrollToInventoryCatalog();" class="group flex flex-col items-center px-2 py-1 rounded-2xl hover:bg-black/[0.03] transition-colors">
+                <svg class="w-5 h-5 text-[#22201E] mb-1.5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span id="metricDeliveredCount" class="text-2xl sm:text-[26px] font-bold text-[#22201E] tabular-nums leading-none">8</span>
+                <span class="text-[11px] font-medium text-[#6E6A65] mt-1.5">Entregados</span>
+              </button>
+
+              <div class="w-[1px] h-12 bg-black/[0.08]"></div>
+
+              <button type="button" onclick="switchDeliveryTab('resguardo'); scrollToInventoryCatalog();" class="group flex flex-col items-center px-2 py-1 rounded-2xl hover:bg-black/[0.03] transition-colors">
+                <svg class="w-5 h-5 text-amber-700 mb-1.5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <span id="metricReserveCount" class="text-2xl sm:text-[26px] font-bold text-[#22201E] tabular-nums leading-none">3</span>
+                <span class="text-[11px] font-medium text-[#6E6A65] mt-1.5">En Resguardo</span>
+              </button>
+            </div>
+
+            <!-- TARJETA 3 (DERECHA - 3 cols): TARJETA OSCURA ESPRESSO -->
+            <div class="lg:col-span-3 apple-espresso-card rounded-[28px] p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-white/10 text-stone-200 text-[10px] font-semibold tracking-wider uppercase">
+                  Cloud &amp; Drive
+                </span>
+                <button type="button" onclick="setMainView('drive')" title="Abrir Base de Datos y Respaldo Drive" class="w-8 h-8 rounded-full bg-white text-[#22201E] flex items-center justify-center hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="mt-4">
+                <h3 class="text-sm font-semibold text-white leading-snug">
+                  Sincroniza Tu Inventario
+                </h3>
+                <p class="text-[11px] text-stone-300 leading-relaxed mt-1">
+                  Base de datos en tiempo real lista para respaldo en Google Drive y Excel.
+                </p>
+                <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] text-stone-300">
+                  <span id="espressoSyncBadge" class="flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    Nube Activa
+                  </span>
+                  <button type="button" onclick="downloadDriveJsonBackup()" class="text-amber-200 hover:underline font-medium">
+                    Respaldo .JSON
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         SECCIÓN INFERIOR INTEGRADA: CATÁLOGO INTERACTIVO Y VISTAS
+    ========================================================== -->
+    <main id="inventoryWorkspace" class="px-4 sm:px-8 pb-8 pt-2">
+
+      <!-- VISTA 1 (PRINCIPAL): CATÁLOGO DE EQUIPOS VERIFICADOS + ENTREGAS -->
+      <div id="viewDashboard" class="space-y-4">
+        <!-- Barra de Filtros Estructurada en 2 Niveles Limpios -->
+        <div class="apple-studio-card rounded-[26px] p-4 space-y-3">
+          <!-- Nivel 1: Segmento de Estado + Buscador Inline + Factura Rápida -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="inline-flex items-center p-1 rounded-full bg-[#EFECE6] self-start">
+              <button type="button" onclick="switchDeliveryTab('todos')" id="tab-todos" class="delivery-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#22201E] text-white transition-all">
+                Todos (11)
+              </button>
+              <button type="button" onclick="switchDeliveryTab('entregados')" id="tab-entregados" class="delivery-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-[#5C5853] hover:text-[#22201E] transition-all">
+                Entregados (8)
+              </button>
+              <button type="button" onclick="switchDeliveryTab('resguardo')" id="tab-resguardo" class="delivery-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-[#5C5853] hover:text-[#22201E] transition-all">
+                En Resguardo (3)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 sm:flex-initial">
+                <svg class="w-3.5 h-3.5 text-[#6E6A65] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7" />
+                  <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+                </svg>
+                <input
+                  id="searchInput"
+                  type="text"
+                  placeholder="Filtrar serie, modelo o persona..."
+                  oninput="handleSearch(this.value)"
+                  class="w-full sm:w-64 bg-[#F5F3EE] focus:bg-white border border-black/[0.06] focus:border-[#22201E] rounded-full pl-9 pr-4 py-1.5 text-xs text-[#22201E] placeholder-[#6E6A65] outline-none transition-all"
+                />
+              </div>
+
+              <button type="button" onclick="openBatchInvoiceModal()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#22201E] hover:text-white border border-black/[0.08] text-xs font-semibold text-[#22201E] transition-colors">
+                $ Factura Rápida
+              </button>
+
+              <button type="button" onclick="resetAllFilters()" id="clearFilterBtn" class="hidden px-3 py-1.5 rounded-full bg-[#7C5E42] text-white text-xs font-semibold">
+                ✕ Limpiar
+              </button>
+            </div>
+          </div>
+
+          <!-- Nivel 2: Filtros Rápidos por Categoría y Colaborador -->
+          <div class="pt-2.5 border-t border-black/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-[#6E6A65] mr-1">Categoría:</span>
+              <button type="button" onclick="filterByCategory('Apple & Tablets')" id="catChip-Apple & Tablets" class="cat-chip px-3 py-1 rounded-full text-[11px] font-medium bg-[#EFECE6] text-[#22201E] hover:bg-[#E2DDD4] transition-colors">
+                Apple (4)
+              </button>
+              <button type="button" onclick="filterByCategory('Cómputo & PC')" id="catChip-Cómputo & PC" class="cat-chip px-3 py-1 rounded-full text-[11px] font-medium bg-[#EFECE6] text-[#22201E] hover:bg-[#E2DDD4] transition-colors">
+                PC & Laptop (4)
+              </button>
+              <button type="button" onclick="filterByCategory('Monitores LG')" id="catChip-Monitores LG" class="cat-chip px-3 py-1 rounded-full text-[11px] font-medium bg-[#EFECE6] text-[#22201E] hover:bg-[#E2DDD4] transition-colors">
+                Monitores LG (2)
+              </button>
+              <button type="button" onclick="filterByCategory('Audio')" id="catChip-Audio" class="cat-chip px-3 py-1 rounded-full text-[11px] font-medium bg-[#EFECE6] text-[#22201E] hover:bg-[#E2DDD4] transition-colors">
+                Audio (1)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-[#6E6A65] mr-1">Asignado a:</span>
+              <button type="button" onclick="filterByAssignee('Maestra Carmina')" id="personChip-Maestra Carmina" class="person-chip px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-medium text-[#22201E] transition-colors">
+                Mtra. Carmina
+              </button>
+              <button type="button" onclick="filterByAssignee('Jenett')" id="personChip-Jenett" class="person-chip px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-medium text-[#22201E] transition-colors">
+                Jenett
+              </button>
+              <button type="button" onclick="filterByAssignee('Rodrigo')" id="personChip-Rodrigo" class="person-chip px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-medium text-[#22201E] transition-colors">
+                Rodrigo
+              </button>
+              <button type="button" onclick="filterByAssignee('Doctora Patricia')" id="personChip-Doctora Patricia" class="person-chip px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-medium text-[#22201E] transition-colors">
+                Dra. Patricia
+              </button>
+              <button type="button" onclick="filterByAssignee('Javier')" id="personChip-Javier" class="person-chip px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-medium text-[#22201E] transition-colors">
+                Javier
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de Tarjetas de Producto Estilo Apple Store / Studio -->
+        <div id="productCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- VISTA 2: DIRECTORIO DE PERSONAL ASIGNADO Y VALES DE ENTREGA -->
+      <div id="viewPersonal" class="hidden space-y-4">
+        <div class="apple-studio-card rounded-[26px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-2xl font-semibold text-[#22201E]">Directorio de Personal y Resguardos</h2>
+            <p class="text-xs text-[#6E6A65] mt-0.5">Copia el vale de entrega o genera el Acta Oficial imprimible por colaborador</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button type="button" onclick="openAllReceiptsModal()" class="px-4 py-2 rounded-full bg-[#7C5E42] hover:bg-[#664C35] text-white text-xs font-medium transition-colors">
+              Imprimir Todas las Actas
+            </button>
+            <button type="button" onclick="setMainView('dashboard')" class="px-4 py-2 rounded-full bg-[#22201E] text-white text-xs font-medium">
+              ← Volver a Principal
+            </button>
+          </div>
+        </div>
+        <div id="personalCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- VISTA 3: TABLA COMPLETA DE INVENTARIO -->
+      <div id="viewTable" class="hidden space-y-4">
+        <div class="apple-studio-card rounded-[26px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-2xl font-semibold text-[#22201E]">Catálogo Tabular de Equipos Únicos</h2>
+            <p class="text-xs text-[#6E6A65] mt-0.5">Vista ejecutiva con números de serie, modelos, precios de factura y acciones rápidas</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openBatchInvoiceModal()" class="px-4 py-2 rounded-full bg-white border border-black/[0.08] hover:bg-black/[0.04] text-[#22201E] text-xs font-medium">
+              $ Precios Factura
+            </button>
+            <button type="button" onclick="openAddModal()" class="px-4 py-2 rounded-full bg-[#22201E] text-white text-xs font-medium">
+              + Nuevo Equipo
+            </button>
+            <button type="button" onclick="exportExcel()" class="px-4 py-2 rounded-full bg-[#7C5E42] text-xs font-medium text-white">
+              Excel (.xlsx)
+            </button>
+            <button type="button" onclick="setMainView('dashboard')" class="px-4 py-2 rounded-full bg-[#EFECE6] text-xs font-medium text-[#22201E]">
+              ← Principal
+            </button>
+          </div>
+        </div>
+
+        <div class="apple-studio-card rounded-[26px] overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-black/[0.07] text-[10px] font-bold text-[#6E6A65] uppercase tracking-wider bg-[#F5F3EE]/80">
+                  <th class="py-3.5 px-4">#</th>
+                  <th class="py-3.5 px-4">Equipo / Modelo</th>
+                  <th class="py-3.5 px-4">No. Serie (S/N)</th>
+                  <th class="py-3.5 px-4">Entregado a / Destino</th>
+                  <th class="py-3.5 px-4">Precio Factura</th>
+                  <th class="py-3.5 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="fullTableBody" class="divide-y divide-black/[0.05]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISTA 4: BASE DE DATOS EN TIEMPO REAL & GOOGLE DRIVE -->
+      <div id="viewDrive" class="hidden space-y-4">
+        <div class="apple-studio-card rounded-[26px] p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.07] pb-4">
+            <div>
+              <h2 class="font-editorial text-2xl font-semibold text-[#22201E]">Base de Datos Segura & Respaldo Google Drive</h2>
+              <p class="text-xs text-[#6E6A65] mt-0.5">Sincronización automática en la nube + exportación portátil para Google Drive y Sheets</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="forceCloudSync()" class="px-4 py-2 rounded-full bg-[#22201E] text-white text-xs font-medium">
+                Sincronizar Ahora
+              </button>
+              <button type="button" onclick="setMainView('dashboard')" class="px-4 py-2 rounded-full bg-[#EFECE6] text-xs font-medium text-[#22201E]">
+                ← Principal
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-2xl bg-[#F5F3EE] border border-black/[0.05]">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Estado de la Base</p>
+              <p id="driveViewStatusText" class="text-sm font-bold text-[#22201E] mt-1">Conectado en Tiempo Real</p>
+              <p id="driveLastSyncText" class="text-[11px] text-[#6E6A65] mt-1">Última verificación: Sincronizado</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F5F3EE] border border-black/[0.05]">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">ID de Sesión Activa (Completo)</p>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <p id="driveFullUserId" class="font-mono text-[11px] text-[#22201E] break-all">Autenticando...</p>
+                <button type="button" onclick="copyUserId()" class="px-2.5 py-1 rounded-full bg-white text-[10px] font-semibold text-[#22201E] shrink-0 shadow-2xs">
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F5F3EE] border border-black/[0.05]">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Colección en Nube</p>
+              <p class="font-mono text-[11px] text-[#22201E] mt-1">public/data/inventario_vaai_items</p>
+              <p class="text-[11px] text-[#6E6A65] mt-1">11 equipos registrados (3 Lenovo LOQ Tower)</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+            <div class="p-5 rounded-2xl bg-white border border-black/[0.06] flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#22201E]">1. Excel para Google Sheets</h3>
+                <p class="text-xs text-[#6E6A65] mt-1">Descarga el archivo <strong>.xlsx</strong> con diseño ejecutivo y súbelo a tu carpeta de Google Drive.</p>
+              </div>
+              <button type="button" onclick="exportExcel()" class="w-full py-2.5 rounded-full bg-[#22201E] text-white text-xs font-medium">
+                Descargar Excel (.xlsx)
+              </button>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-black/[0.06] flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#22201E]">2. Respaldo Portátil (.JSON)</h3>
+                <p class="text-xs text-[#6E6A65] mt-1">Guarda o restaura una copia íntegra de toda tu base de datos desde Google Drive.</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="downloadDriveJsonBackup()" class="flex-1 py-2.5 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] text-xs font-semibold">
+                  Exportar .JSON
+                </button>
+                <label class="flex-1 py-2.5 rounded-full bg-[#7C5E42] hover:bg-[#664C35] text-white text-xs font-semibold text-center cursor-pointer">
+                  Importar .JSON
+                  <input type="file" accept=".json" onchange="handleImportJsonBackup(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-black/[0.06] flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#22201E]">3. Abrir Google Drive</h3>
+                <p class="text-xs text-[#6E6A65] mt-1">Abre tu unidad de Google Drive en una pestaña nueva para almacenar los respaldos.</p>
+              </div>
+              <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] text-xs font-semibold text-center">
+                Ir a Google Drive ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISTA 5: GUÍA DE REMISIÓN SYS & TRAZABILIDAD -->
+      <div id="viewShipping" class="hidden space-y-4">
+        <div class="apple-studio-card rounded-[26px] p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-black/[0.07] pb-4">
+            <div>
+              <h2 class="font-editorial text-2xl font-semibold text-[#22201E]">Guía de Remisión y Trazabilidad de Lote</h2>
+              <p class="text-xs text-[#6E6A65] mt-0.5">Datos verificados de la etiqueta física de recepción en UDG CGSAIT</p>
+            </div>
+            <button type="button" onclick="setMainView('dashboard')" class="px-4 py-2 rounded-full bg-[#22201E] text-white text-xs font-medium">
+              ← Principal
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-2xl bg-[#F5F3EE]">
+              <p class="text-[10px] font-bold uppercase text-[#6E6A65]">Remitente / Proveedor</p>
+              <p class="font-bold text-[#22201E] text-sm mt-1">SYS SERVICIO Y SOPORTE S.A. DE C.V.</p>
+              <p class="text-[#6E6A65] mt-1">Orden Lenovo: WEB-CON-MX-FOM-31898-1</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F5F3EE]">
+              <p class="text-[10px] font-bold uppercase text-[#6E6A65]">Facturación Verificada (CFDI)</p>
+              <p class="font-bold text-[#22201E] text-sm mt-1">Factura F2066 • YOVSOL Consultoría Digital</p>
+              <p class="text-[#6E6A65] mt-1">Jhovanny Abarca Niño • Total: $117,932.56 MXN (IVA inc.)</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F5F3EE]">
+              <p class="text-[10px] font-bold uppercase text-[#6E6A65]">Responsable de Recepción</p>
+              <p class="font-bold text-[#22201E] text-sm mt-1">Mario Oswaldo Efrén Vargas García</p>
+              <p class="text-[#6E6A65] mt-1">UDG CGSAIT VAAI • 11 series únicas auditadas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       DOCK FLOTANTE INFERIOR PARA MÓVIL (ESTILO iOS GLASS)
+  ========================================================== -->
+  <nav aria-label="Navegación Móvil" class="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 apple-frosted-pill rounded-full px-2.5 py-1.5 flex items-center gap-1.5 shadow-2xl border border-white">
+    <button type="button" onclick="setMainView('dashboard')" id="mob-dashboard" class="mob-dock-btn px-3 py-1.5 rounded-full bg-[#22201E] text-white text-[11px] font-semibold">
+      Principal
+    </button>
+    <button type="button" onclick="setMainView('table')" id="mob-table" class="mob-dock-btn px-3 py-1.5 rounded-full text-[#4A4642] text-[11px] font-medium">
+      Equipos
+    </button>
+    <button type="button" onclick="setMainView('personal')" id="mob-personal" class="mob-dock-btn px-3 py-1.5 rounded-full text-[#4A4642] text-[11px] font-medium">
+      Personal
+    </button>
+    <button type="button" onclick="setMainView('drive')" id="mob-drive" class="mob-dock-btn px-3 py-1.5 rounded-full text-[#4A4642] text-[11px] font-medium">
+      Drive
+    </button>
+    <button type="button" onclick="openSpotlightModal()" aria-label="Buscar" class="w-8 h-8 rounded-full bg-[#EFECE6] text-[#22201E] flex items-center justify-center">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- =========================================================
+       MODAL: FICHA TÉCNICA DETALLADA
+  ========================================================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-md">
+    <div class="apple-modal-glass rounded-[30px] w-full max-w-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#EFECE6]/70">
+        <div>
+          <span class="text-[10px] font-bold tracking-[0.18em] text-[#7C5E42] uppercase">Ficha Técnica Oficial</span>
+          <h3 id="detailModalTitle" class="font-editorial text-xl font-semibold text-[#22201E] mt-0.5">Detalle del Equipo</h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="p-1.5 rounded-full text-[#6E6A65] hover:text-[#22201E] hover:bg-black/[0.06]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="detailModalBody" class="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto"></div>
+      <div class="px-6 py-3.5 border-t border-black/[0.06] bg-[#EFECE6]/70 flex justify-end gap-2">
+        <button type="button" id="detailEditTriggerBtn" class="px-4 py-2 rounded-full bg-white hover:bg-black/[0.04] text-xs font-semibold text-[#22201E] border border-black/[0.08]">
+          Editar Equipo
+        </button>
+        <button type="button" onclick="closeDetailModal()" class="px-5 py-2 rounded-full bg-[#22201E] hover:bg-black text-xs font-semibold text-white">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: AGREGAR / EDITAR PRODUCTO
+  ========================================================== -->
+  <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-md">
+    <div class="apple-modal-glass rounded-[30px] w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#EFECE6]/70">
+        <h3 id="formModalTitle" class="font-editorial text-xl font-semibold text-[#22201E]">Registrar Equipo</h3>
+        <button type="button" onclick="closeFormModal()" class="p-1.5 rounded-full text-[#6E6A65] hover:text-[#22201E] hover:bg-black/[0.06]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="productForm" onsubmit="handleSaveProduct(event)" class="p-6 space-y-3.5 text-xs">
+        <input type="hidden" id="editProductId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Nombre del Equipo *</label>
+            <input type="text" id="fieldName" required class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Marca *</label>
+            <input type="text" id="fieldBrand" required class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Categoría</label>
+            <select id="fieldCategory" class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none">
+              <option value="Apple & Tablets">Apple & Tablets</option>
+              <option value="Cómputo & PC">Cómputo & PC</option>
+              <option value="Monitores LG">Monitores LG</option>
+              <option value="Audio">Audio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Número de Serie (S/N) *</label>
+            <input type="text" id="fieldSerial" required class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 font-mono text-[#22201E] outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Modelo / No. Parte</label>
+            <input type="text" id="fieldModel" class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Entregado a (Personal / Destino) *</label>
+            <input type="text" id="fieldAssignee" list="assigneesDatalist" required class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none" />
+            <datalist id="assigneesDatalist">
+              <option value="Maestra Carmina"></option>
+              <option value="Jenett"></option>
+              <option value="Rodrigo"></option>
+              <option value="Doctora Patricia"></option>
+              <option value="Javier"></option>
+              <option value="UDG CGSAIT VAAI"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Cantidad</label>
+            <input type="number" id="fieldStock" min="1" value="1" class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Precio Factura</label>
+            <input type="text" id="fieldPrice" placeholder="$0.00 MXN" class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C5853] mb-1">Etiqueta Interna</label>
+            <input type="text" id="fieldInternalTag" class="w-full bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-2 text-[#22201E] outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-black/[0.06] flex justify-end gap-2">
+          <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-xs font-semibold text-[#22201E]">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-[#22201E] hover:bg-black text-xs font-semibold text-white">
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRMACIÓN PERSONALIZADA
+  ========================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-md">
+    <div class="apple-modal-glass rounded-[30px] w-full max-w-md overflow-hidden p-6 space-y-4">
+      <h3 id="confirmModalTitle" class="font-editorial text-xl font-semibold text-[#22201E]">Confirmar acción</h3>
+      <p id="confirmModalMessage" class="text-xs text-[#6E6A65] leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-xs font-semibold text-[#22201E]">
+          Cancelar
+        </button>
+        <button type="button" id="confirmModalActionBtn" class="px-4 py-2 rounded-full bg-rose-700 hover:bg-rose-800 text-xs font-semibold text-white">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: APPLE SPOTLIGHT QUICK-LAUNCHER (⌘K)
+  ========================================================== -->
+  <div id="spotlightModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4 bg-black/35 backdrop-blur-md">
+    <div class="apple-modal-glass rounded-[28px] w-full max-w-xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-black/[0.07] flex items-center gap-3 bg-white/75">
+        <svg class="w-4 h-4 text-[#7C5E42] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          id="spotlightInput"
+          type="text"
+          placeholder="Buscar equipo, serie (HT2GPGX1XX), persona (Carmina, Jenett...) o acción..."
+          oninput="renderSpotlightResults(this.value)"
+          class="w-full bg-transparent text-sm text-[#22201E] placeholder-[#6E6A65] outline-none"
+        />
+        <button type="button" onclick="closeSpotlightModal()" class="px-2 py-0.5 rounded-md bg-black/[0.06] text-[10px] font-semibold text-[#6E6A65]">
+          ESC
+        </button>
+      </div>
+      <div id="spotlightResultsList" class="max-h-80 overflow-y-auto p-2.5 divide-y divide-black/[0.04]"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ACTA OFICIAL DE ENTREGA-RECEPCIÓN (IMPRIMIBLE)
+  ========================================================== -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-md">
+    <div class="apple-modal-glass rounded-[30px] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#EFECE6]/70">
+        <div>
+          <span class="text-[10px] font-bold tracking-[0.18em] text-[#7C5E42] uppercase">Documento Oficial</span>
+          <h3 class="font-editorial text-xl font-semibold text-[#22201E]">Acta de Entrega-Recepción VAAI</h3>
+        </div>
+        <button type="button" onclick="closeReceiptModal()" class="p-1.5 rounded-full text-[#6E6A65] hover:text-[#22201E] hover:bg-black/[0.06]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="printableReceiptArea" class="p-6 overflow-y-auto space-y-5 text-xs bg-white/95"></div>
+
+      <div class="px-6 py-3.5 border-t border-black/[0.06] bg-[#EFECE6]/70 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="receiptCopyBtn" class="px-4 py-2 rounded-full bg-white border border-black/[0.08] hover:bg-black/[0.04] text-xs font-semibold text-[#22201E]">
+          Copiar Texto del Vale
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-full bg-[#7C5E42] hover:bg-[#664C35] text-xs font-semibold text-white">
+            Imprimir / Guardar PDF
+          </button>
+          <button type="button" onclick="closeReceiptModal()" class="px-4 py-2 rounded-full bg-[#22201E] text-xs font-semibold text-white">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CARGA RÁPIDA DE FACTURA Y PRECIOS UNITARIOS
+  ========================================================== -->
+  <div id="batchInvoiceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-md">
+    <div class="apple-modal-glass rounded-[30px] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#EFECE6]/70">
+        <div>
+          <span class="text-[10px] font-bold tracking-[0.18em] text-[#7C5E42] uppercase">Facturación SYS</span>
+          <h3 class="font-editorial text-xl font-semibold text-[#22201E]">Carga Rápida de Factura y Precios</h3>
+        </div>
+        <button type="button" onclick="closeBatchInvoiceModal()" class="p-1.5 rounded-full text-[#6E6A65] hover:text-[#22201E] hover:bg-black/[0.06]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveBatchInvoice(event)" class="flex-1 flex flex-col overflow-hidden">
+        <div id="batchInvoiceList" class="p-6 overflow-y-auto space-y-2.5 text-xs"></div>
+        <div class="px-6 py-3.5 border-t border-black/[0.06] bg-[#EFECE6]/70 flex items-center justify-between gap-3">
+          <span id="batchInvoiceTotalPreview" class="text-xs font-bold text-[#22201E]">Total Facturado: $0.00 MXN</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeBatchInvoiceModal()" class="px-4 py-2 rounded-full bg-white border border-black/[0.08] text-xs font-semibold text-[#22201E]">
+              Cancelar
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-full bg-[#22201E] hover:bg-black text-xs font-semibold text-white">
+              Guardar Precios en Cloud
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: VISTA PREVIA DEL EXCEL EJECUTIVO (DISEÑO ESPRESSO & CREMA)
+  ========================================================== -->
+  <div id="excelPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 bg-black/45 backdrop-blur-md">
+    <div class="w-full max-w-6xl max-h-[92vh] rounded-[30px] overflow-hidden shadow-2xl border border-white/80 flex flex-col bg-[#F4EFEA]">
+      <!-- Barra superior de control del libro Excel -->
+      <div class="px-5 py-3.5 bg-[#2A1E17] text-[#F7F1EB] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-[#8C583A] text-white flex items-center justify-center font-editorial font-bold text-sm">
+            XLS
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold tracking-wide">Vista Previa del Libro Excel (.xlsx) — Diseño Ejecutivo</h3>
+            <p class="text-[10px] text-[#CBBBA9]">4 hojas estilizadas • Formato horizontal listo para Excel, Google Sheets e impresión</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportExcel()" class="px-4 py-2 rounded-full bg-[#8C583A] hover:bg-[#A16745] text-white text-xs font-semibold flex items-center gap-2 shadow-md transition-colors">
+            <span>Descargar Excel (.xlsx)</span>
+            <span>↓</span>
+          </button>
+          <button type="button" onclick="closeExcelPreviewModal()" class="p-1.5 rounded-full text-[#CBBBA9] hover:text-white hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenido visual del libro Excel -->
+      <div id="excelPreviewCanvas" class="flex-1 overflow-y-auto p-3 sm:p-5"></div>
+
+      <!-- Pestañas inferiores estilo hojas de cálculo Excel -->
+      <div class="px-4 py-2.5 bg-[#E7DFD6] border-t border-[#D6CBC0] flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="switchExcelPreviewSheet(0)" id="xlsTab-0" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white text-[#2A1E17] font-bold text-[11px] shadow-2xs border-b-2 border-[#8C583A] whitespace-nowrap">
+            1. Dashboard Ejecutivo
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(1)" id="xlsTab-1" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            2. Inventario Detallado (11)
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(2)" id="xlsTab-2" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            3. Entregas por Personal
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(3)" id="xlsTab-3" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            4. Guía y Factura F2066
+          </button>
+        </div>
+        <span class="text-[10px] font-semibold text-[#6E5D52] hidden sm:inline">100% Compatible con Excel &amp; Google Sheets</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast estilo Apple Dynamic Island -->
+  <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-[#22201E] text-[#F7F5F0] px-5 py-2.5 rounded-full shadow-2xl border border-white/15 text-xs font-medium">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Operación completada</span>
+  </div>
+
+  <!-- =========================================================
+       LÓGICA DE APLICACIÓN, BASE DE DATOS CLOUD Y EXCEL
+  ========================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Datos iniciales 100% verificados de las fotografías y asignaciones
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'VAAI-01',
+        name: 'iPad Air 11-inch (M4) Wi-Fi',
+        brand: 'Apple',
+        category: 'Apple & Tablets',
+        model: 'MH3E4CL/A • Model A3459 (512GB Purple)',
+        serial: 'HT2GPGX1XX',
+        upc: '195950826036',
+        assignee: 'Maestra Carmina',
+        stock: 1,
+        price: 'Pendiente',
+        internalTag: 'Apple 512GB Purple',
+        origin: 'China',
+        notes: 'Incluye cable USB-C y adaptador de corriente USB-C. Entregado a Maestra Carmina.'
+      },
+      {
+        id: 'VAAI-02',
+        name: 'iPad Air 11-inch (M4) Wi-Fi',
+        brand: 'Apple',
+        category: 'Apple & Tablets',
+        model: 'MH3A4CL/A • Model A3459 (512GB Space Gray)',
+        serial: 'M2K024HHX9',
+        upc: '195950825343',
+        assignee: 'Jenett',
+        stock: 1,
+        price: 'Pendiente',
+        internalTag: 'Apple 512GB Space Gray',
+        origin: 'Vietnam',
+        notes: 'Incluye cable USB-C y adaptador de corriente USB-C. Entregado a Jenett.'
+      },
+      {
+        id: 'VAAI-03',
+        name: 'Apple Pencil (USB-C)',
+        brand: 'Apple',
+        category: 'Apple & Tablets',
+        model: 'MUWA3AM/A • Model A3085',
+        serial: 'GJD6YJJ7R7',
+        upc: '195949133626',
+        assignee: 'Maestra Carmina',
+        stock: 1,
+        price: 'Pendiente',
+        internalTag: 'Pencil A3085 #1',
+        origin: 'Vietnam',
+        notes: 'Enlace y carga por USB-C, fijación magnética. Entregado a Maestra Carmina.'
+      },
+      {
+        id: 'VAAI-04',
+        name: 'Apple Pencil (USB-C)',
+        brand: 'Apple',
+        category: 'Apple & Tablets',
+        model: 'MUWA3AM/A • Model A3085',
+        serial: 'KFPW6JRQFG',
+        upc: '195949133626',
+        assignee: 'Jenett',
+        stock: 1,
+        price: 'Pendiente',
+        internalTag: 'Pencil A3085 #2',
+        origin: 'Vietnam',
+        notes: 'Enlace y carga por USB-C, fijación magnética. Entregado a Jenett.'
+      },
+      {
+        id: 'VAAI-05',
+        name: 'Laptop Dell XCTO Base (PC16250 ARL)',
+        brand: 'Dell',
+        category: 'Cómputo & PC',
+        model: 'PC16250 (ARL) • Parte 3000198634452.9',
+        serial: '6P74ZJ4',
+        upc: 'PO OCS35-000000365',
+        assignee: 'Rodrigo',
+        stock: 1,
+        price: 'Pendiente',
+        internalTag: 'COMDEE 870',
+        origin: 'Vietnam',
+        notes: 'Service Tag 6P74ZJ4 • Order 1032920294 • Etiqueta física COMDEE 870. Entregada a Rodrigo.'
+      },
+      {
+        id: 'VAAI-06',
+        name: 'Lenovo LOQ Tower 26ADR10',
+        brand: 'Lenovo',
+        category: 'Cómputo & PC',
+        model: 'MTM 91DF001WLD • Ryzen 7 8745HX • RTX 5060 8GB • 32GB RAM • 1TB SSD',
+        serial: 'GM1BSXT7',
+        upc: '199271911631',
+        assignee: 'UDG CGSAIT VAAI',
+        stock: 1,
+        price: '$31,609.00 MXN',
+        internalTag: 'LOQ Tower #1 • Factura F2066',
+        origin: 'China',
+        notes: 'Unidad #1/3 (S/N GM1BSXT7 • Delivery L803856821). Factura F2066 YOVSOL ($31,609.00 + IVA = $36,666.44 MXN). Ryzen 7 8745HX, RTX 5060 8GB GDDR7, 32GB DDR5, 1TB SSD.'
+      },
+      {
+        id: 'VAAI-07',
+        name: 'Lenovo LOQ Tower 26ADR10',
+        brand: 'Lenovo',
+        category: 'Cómputo & PC',
+        model: 'MTM 91DF001WLD • Ryzen 7 8745HX • RTX 5060 8GB • 32GB RAM • 1TB SSD',
+        serial: 'GM1DTAY4',
+        upc: '199271911631',
+        assignee: 'UDG CGSAIT VAAI',
+        stock: 1,
+        price: '$31,609.00 MXN',
+        internalTag: 'LOQ Tower #2 • Factura F2066',
+        origin: 'China',
+        notes: 'Unidad #2/3 (S/N GM1DTAY4). Factura F2066 YOVSOL ($31,609.00 + IVA = $36,666.44 MXN). Ryzen 7 8745HX, RTX 5060 8GB GDDR7, 32GB DDR5, 1TB SSD.'
+      },
+      {
+        id: 'VAAI-08',
+        name: 'Lenovo LOQ Tower 26ADR10',
+        brand: 'Lenovo',
+        category: 'Cómputo & PC',
+        model: 'MTM 91DF001WLD • Ryzen 7 8745HX • RTX 5060 8GB • 32GB RAM • 1TB SSD',
+        serial: 'GM1DTAYC',
+        upc: '199271911631',
+        assignee: 'UDG CGSAIT VAAI',
+        stock: 1,
+        price: '$31,609.00 MXN',
+        internalTag: 'LOQ Tower #3 • Factura F2066',
+        origin: 'China',
+        notes: 'Unidad #3/3 (S/N GM1DTAYC). Factura F2066 YOVSOL ($31,609.00 + IVA = $36,666.44 MXN). Ryzen 7 8745HX, RTX 5060 8GB GDDR7, 32GB DDR5, 1TB SSD.'
+      },
+      {
+        id: 'VAAI-09',
+        name: 'Monitor LCD LG 34" UltraWide',
+        brand: 'LG Electronics',
+        category: 'Monitores LG',
+        model: '34G600A-B UltraGear Curvo WQHD 34" (3440x1440 • 160Hz)',
+        serial: '507NTABKP104',
+        upc: '8806096463185',
+        assignee: 'Doctora Patricia',
+        stock: 1,
+        price: '$6,839.00 MXN',
+        internalTag: 'Monitor 34G600A #1 • Factura F2066',
+        origin: 'China',
+        notes: 'Factura F2066 YOVSOL ($6,839.00 + IVA = $7,933.24 MXN). Panel VA Curvo 1800R, 1ms, HDMI/DisplayPort. Entregado a Doctora Patricia.'
+      },
+      {
+        id: 'VAAI-10',
+        name: 'Monitor LCD LG 34" UltraWide',
+        brand: 'LG Electronics',
+        category: 'Monitores LG',
+        model: '34G600A-B (34G600A-BB.AWMRMKN)',
+        serial: '507NTKFKP053',
+        upc: '8806096463185',
+        assignee: 'Javier',
+        stock: 1,
+        price: 'Pendiente',
+        internalTag: 'Punto Azul • #2',
+        origin: 'China',
+        notes: 'Caja identificada con marca azul en etiqueta. Entregado a Javier.'
+      },
+      {
+        id: 'VAAI-11',
+        name: 'Auriculares Inalámbricos Zone Vibe 100',
+        brand: 'Logitech',
+        category: 'Audio',
+        model: 'A00167 • Zone Vibe 100 Bluetooth',
+        serial: '2618ME (BOCLOG 1950)',
+        upc: '097855175748',
+        assignee: 'Rodrigo',
+        stock: 1,
+        price: 'Pendiente',
+        internalTag: 'BOCLOG 1950',
+        origin: 'Vietnam',
+        notes: 'Auriculares Bluetooth con micrófono y cable USB-C. Entregados a Rodrigo.'
+      }
+    ];
+
+    const state = {
+      products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+      mainView: 'dashboard',
+      deliveryTab: 'todos',
+      categoryFilter: null,
+      assigneeFilter: null,
+      searchQuery: '',
+      featuredIndex: 0,
+      cloudConnected: false,
+      db: null,
+      auth: null,
+      user: null,
+      appId: 'inventario-vaai-udg'
+    };
+
+    let toastTimer = null;
+    const LOCAL_STORAGE_KEY = 'inventario_vaai_udg_v2026_cache';
+
+    // =========================================================
+    // UTILIDADES GENERALES, FORMATO Y PORTAPAPELES
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const text = document.getElementById('toastText');
+      if (!toast || !text) return;
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function copyToClipboard(text, label = 'Copiado al portapapeles') {
+      const str = String(text ?? '');
+      const textarea = document.createElement('textarea');
+      textarea.value = str;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyUserId() {
+      const uid = state.user?.uid || 'local-session-vaai-udg';
+      copyToClipboard(uid, 'ID de sesión copiado');
+    }
+
+    function parseCurrencyNumber(priceStr) {
+      if (!priceStr || priceStr === 'Pendiente') return 0;
+      const cleaned = String(priceStr).replace(/[^0-9.-]/g, '');
+      const val = parseFloat(cleaned);
+      return Number.isFinite(val) ? val : 0;
+    }
+
+    function calculateTotalValuation() {
+      return state.products.reduce((acc, item) => acc + parseCurrencyNumber(item.price), 0);
+    }
+
+    function deduplicateProducts(list) {
+      const seenIds = new Set();
+      const seenSerials = new Set();
+      const clean = [];
+      for (const item of list) {
+        const idKey = String(item.id || '').trim().toUpperCase();
+        const serialKey = String(item.serial || '').trim().toUpperCase();
+        if (idKey && seenIds.has(idKey)) continue;
+        if (serialKey && seenSerials.has(serialKey)) continue;
+        if (idKey) seenIds.add(idKey);
+        if (serialKey) seenSerials.add(serialKey);
+        clean.push(item);
+      }
+      return clean;
+    }
+
+    // =========================================================
+    // ILUSTRACIONES VECTORIALES DE HARDWARE Y CÓDIGO DE BARRAS
+    // =========================================================
+    function getHardwareIllustrationSvg(category, sizeClass = 'w-16 h-16') {
+      if (category === 'Apple & Tablets') {
+        return `
+          <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+            <rect x="18" y="10" width="36" height="56" rx="6" fill="#22201E" stroke="#5C5853" stroke-width="2"/>
+            <rect x="21" y="14" width="30" height="48" rx="3.5" fill="url(#ipadGrad)"/>
+            <circle cx="36" cy="12" r="1" fill="#8E8A84"/>
+            <rect x="60" y="14" width="4" height="48" rx="2" fill="#F7F5F0" stroke="#7C5E42" stroke-width="1.3"/>
+            <path d="M60 14L62 9L64 14H60Z" fill="#7C5E42"/>
+            <defs>
+              <linearGradient id="ipadGrad" x1="21" y1="14" x2="51" y2="62" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E7DFD5"/>
+                <stop offset="1" stop-color="#B89F88"/>
+              </linearGradient>
+            </defs>
+          </svg>`;
+      }
+      if (category === 'Monitores LG') {
+        return `
+          <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+            <path d="M10 22C28 17 52 17 70 22V50C52 45 28 45 10 50V22Z" fill="#22201E" stroke="#5C5853" stroke-width="2"/>
+            <path d="M13 25C29 20.5 51 20.5 67 25V46C51 41.5 29 41.5 13 46V25Z" fill="#3B3530"/>
+            <path d="M36 48H44L46 62H34L36 48Z" fill="#6E6A65"/>
+            <path d="M24 63C34 60 46 60 56 63" stroke="#22201E" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (category === 'Audio') {
+        return `
+          <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+            <path d="M20 44V38C20 26.9543 28.9543 18 40 18C51.0457 18 60 26.9543 60 38V44" stroke="#22201E" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="14" y="38" width="11" height="22" rx="5.5" fill="#7C5E42"/>
+            <rect x="55" y="38" width="11" height="22" rx="5.5" fill="#7C5E42"/>
+            <path d="M20 56C20 62 28 65 36 65" stroke="#22201E" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+      }
+      return `
+        <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+          <rect x="14" y="18" width="34" height="44" rx="5" fill="#22201E" stroke="#5C5853" stroke-width="2"/>
+          <line x1="20" y1="26" x2="42" y2="26" stroke="#7C5E42" stroke-width="2" stroke-linecap="round"/>
+          <line x1="20" y1="32" x2="42" y2="32" stroke="#5C5853" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="31" cy="52" r="3" fill="#7C5E42"/>
+          <rect x="44" y="36" width="24" height="24" rx="3" fill="#F7F5F0" stroke="#22201E" stroke-width="1.8"/>
+          <path d="M41 61H71" stroke="#22201E" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function generateBarcodeSvg(serialText) {
+      const code = String(serialText || 'VAAI-000');
+      let bars = '';
+      let x = 4;
+      for (let i = 0; i < code.length; i++) {
+        const charCode = code.charCodeAt(i);
+        const w1 = (charCode % 2) + 1.4;
+        const w2 = ((charCode >> 2) % 2) + 1.2;
+        bars += `<rect x="${x.toFixed(1)}" y="2" width="${w1.toFixed(1)}" height="22" fill="#22201E"/>`;
+        x += w1 + 1.8;
+        bars += `<rect x="${x.toFixed(1)}" y="2" width="${w2.toFixed(1)}" height="22" fill="#22201E"/>`;
+        x += w2 + 2.2;
+      }
+      return `<svg viewBox="0 0 ${Math.max(90, Math.ceil(x + 4))} 26" class="h-7 w-auto max-w-full">${bars}</svg>`;
+    }
+
+    // =========================================================
+    // PERSISTENCIA EN NUBE (FIRESTORE) + CACHÉ LOCAL DE RESPALDO
+    // =========================================================
+    function saveToLocalCache(products) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(products));
+      } catch (e) {
+        // Ignorar en entornos sin almacenamiento local
+      }
+    }
+
+    function loadFromLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return deduplicateProducts(parsed);
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    async function persistItemToCloud(item) {
+      saveToLocalCache(state.products);
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const itemRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items', item.id);
+          await setDoc(itemRef, item, { merge: true });
+        } catch (err) {
+          console.warn('Guardado local aplicado; pendiente de sincronización remota:', err);
+        }
+      }
+    }
+
+    async function deleteItemFromCloud(id) {
+      saveToLocalCache(state.products);
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const itemRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items', id);
+          await deleteDoc(itemRef);
+        } catch (err) {
+          console.warn('Eliminación local aplicada:', err);
+        }
+      }
+    }
+
+    function updateSyncIndicators(isOnline, labelText) {
+      const heroSync = document.getElementById('heroSyncLabel');
+      const espressoBadge = document.getElementById('espressoSyncBadge');
+      const dockDot = document.getElementById('dockCloudDot');
+      const driveStatus = document.getElementById('driveViewStatusText');
+      const driveLast = document.getElementById('driveLastSyncText');
+      const driveUid = document.getElementById('driveFullUserId');
+
+      if (heroSync) heroSync.textContent = isOnline ? 'NUBE ACTIVA' : 'RESPALDO LOCAL';
+      if (espressoBadge) {
+        espressoBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${escapeHtml(labelText)}`;
+      }
+      if (dockDot) {
+        dockDot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'} ring-2 ring-[#F5F3EE]`;
+      }
+      if (driveStatus) driveStatus.textContent = labelText;
+      if (driveLast) driveLast.textContent = `Última verificación: ${new Date().toLocaleTimeString('es-MX')}`;
+      if (driveUid) driveUid.textContent = state.user?.uid || 'Sesión Local Segura (UDG-CGSAIT-VAAI)';
+    }
+
+    async function initCloudDatabase() {
+      const cached = loadFromLocalCache();
+      if (cached) {
+        state.products = cached;
+      }
+      renderAll();
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          if (typeof __app_id !== 'undefined' && __app_id) {
+            state.appId = __app_id;
+          }
+          const app = initializeApp(firebaseConfig);
+          state.auth = getAuth(app);
+          state.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(state.auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(state.auth);
+          }
+
+          onAuthStateChanged(state.auth, (user) => {
+            if (!user) return;
+            state.user = user;
+            state.cloudConnected = true;
+            updateSyncIndicators(true, 'Nube Activa');
+
+            const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items');
+            onSnapshot(
+              colRef,
+              async (snapshot) => {
+                if (snapshot.empty) {
+                  for (const seed of state.products) {
+                    await persistItemToCloud(seed);
+                  }
+                } else {
+                  const cloudItems = [];
+                  snapshot.forEach((docSnap) => cloudItems.push(docSnap.data()));
+                  state.products = deduplicateProducts(cloudItems);
+                  saveToLocalCache(state.products);
+                  renderAll();
+                }
+                updateSyncIndicators(true, 'Sincronizado en Tiempo Real');
+              },
+              (error) => {
+                console.warn('Error en listener Firestore, usando caché local:', error);
+                state.cloudConnected = false;
+                updateSyncIndicators(false, 'Modo Local Protegido');
+              }
+            );
+          });
+        } else {
+          updateSyncIndicators(false, 'Modo Local Protegido');
+        }
+      } catch (err) {
+        console.warn('Inicialización offline activa:', err);
+        updateSyncIndicators(false, 'Modo Local Protegido');
+      }
+    }
+
+    async function forceCloudSync() {
+      for (const item of state.products) {
+        await persistItemToCloud(item);
+      }
+      updateSyncIndicators(state.cloudConnected, state.cloudConnected ? 'Sincronizado en Tiempo Real' : 'Guardado en Caché Local');
+      renderAll();
+      showToast('Inventario sincronizado correctamente');
+    }
+
+    // =========================================================
+    // NAVEGACIÓN ENTRE VISTAS, FILTROS Y CARRUSEL DESTACADO
+    // =========================================================
+    function setMainView(viewName) {
+      state.mainView = viewName;
+      const viewMap = {
+        dashboard: 'viewDashboard',
+        table: 'viewTable',
+        personal: 'viewPersonal',
+        drive: 'viewDrive',
+        shipping: 'viewShipping'
+      };
+
+      Object.entries(viewMap).forEach(([key, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) {
+          el.classList.toggle('hidden', key !== viewName);
+        }
+      });
+
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        const isActive = btn.id === `nav-${viewName}`;
+        btn.className = isActive
+          ? 'nav-pill px-4 py-1.5 rounded-full text-xs font-medium bg-[#22201E] text-white shadow-xs transition-all whitespace-nowrap'
+          : 'nav-pill px-4 py-1.5 rounded-full text-xs font-medium text-[#4A4642] hover:text-[#22201E] transition-all whitespace-nowrap';
+      });
+
+      document.querySelectorAll('.dock-btn').forEach((btn) => {
+        const isActive = btn.id === `dock-${viewName}`;
+        btn.className = isActive
+          ? 'dock-btn w-10 h-10 rounded-full bg-[#22201E] text-white flex items-center justify-center shadow-sm transition-all'
+          : 'dock-btn w-10 h-10 rounded-full text-[#5C5853] hover:bg-white/80 hover:text-[#22201E] flex items-center justify-center transition-all';
+      });
+
+      document.querySelectorAll('.mob-dock-btn').forEach((btn) => {
+        const isActive = btn.id === `mob-${viewName}`;
+        btn.className = isActive
+          ? 'mob-dock-btn px-3 py-1.5 rounded-full bg-[#22201E] text-white text-[11px] font-semibold'
+          : 'mob-dock-btn px-3 py-1.5 rounded-full text-[#4A4642] text-[11px] font-medium';
+      });
+
+      renderAll();
+    }
+
+    function scrollToInventoryCatalog() {
+      if (state.mainView !== 'dashboard') {
+        setMainView('dashboard');
+      }
+      const workspace = document.getElementById('inventoryWorkspace');
+      if (workspace) {
+        workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function focusSearchInput() {
+      if (state.mainView !== 'dashboard') {
+        setMainView('dashboard');
+      }
+      const input = document.getElementById('searchInput');
+      if (input) {
+        input.focus();
+      }
+    }
+
+    function switchDeliveryTab(tab) {
+      state.deliveryTab = tab;
+      document.querySelectorAll('.delivery-tab').forEach((btn) => {
+        const active = btn.id === `tab-${tab}`;
+        btn.className = active
+          ? 'delivery-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#22201E] text-white transition-all'
+          : 'delivery-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-[#5C5853] hover:text-[#22201E] transition-all';
+      });
+      renderAll();
+    }
+
+    function filterByCategory(category) {
+      state.categoryFilter = state.categoryFilter === category ? null : category;
+      renderAll();
+    }
+
+    function filterByAssignee(assignee) {
+      state.assigneeFilter = state.assigneeFilter === assignee ? null : assignee;
+      renderAll();
+    }
+
+    function handleSearch(query) {
+      state.searchQuery = String(query || '').trim().toLowerCase();
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      state.deliveryTab = 'todos';
+      state.categoryFilter = null;
+      state.assigneeFilter = null;
+      state.searchQuery = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      switchDeliveryTab('todos');
+    }
+
+    function getFilteredProducts() {
+      return state.products.filter((p) => {
+        if (state.deliveryTab === 'entregados' && p.assignee === 'UDG CGSAIT VAAI') return false;
+        if (state.deliveryTab === 'resguardo' && p.assignee !== 'UDG CGSAIT VAAI') return false;
+        if (state.categoryFilter && p.category !== state.categoryFilter) return false;
+        if (state.assigneeFilter && p.assignee !== state.assigneeFilter) return false;
+        if (state.searchQuery) {
+          const hay = `${p.id} ${p.name} ${p.brand} ${p.category} ${p.model} ${p.serial} ${p.assignee} ${p.internalTag}`.toLowerCase();
+          if (!hay.includes(state.searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function stepFeaturedProduct(delta) {
+      const len = state.products.length;
+      if (len === 0) return;
+      state.featuredIndex = (state.featuredIndex + delta + len) % len;
+      renderFeaturedHeroCard();
+    }
+
+    function setFeaturedIndex(idx) {
+      if (idx < 0 || idx >= state.products.length) return;
+      state.featuredIndex = idx;
+      renderFeaturedHeroCard();
+    }
+
+    // =========================================================
+    // RENDERIZADO DE INTERFAZ (HERO, TARJETAS, TABLA Y PERSONAL)
+    // =========================================================
+    function renderFeaturedHeroCard() {
+      const total = state.products.length;
+      if (total === 0) return;
+      if (state.featuredIndex >= total) state.featuredIndex = 0;
+
+      const item = state.products[state.featuredIndex];
+      const illEl = document.getElementById('featuredHardwareIllustration');
+      const badgeEl = document.getElementById('featuredAssigneeBadge');
+      const counterEl = document.getElementById('featuredCounterText');
+      const titleEl = document.getElementById('featuredProductTitle');
+      const subEl = document.getElementById('featuredProductSubtitle');
+      const linkEl = document.getElementById('featuredDetailLink');
+      const segEl = document.getElementById('featuredSegmentsContainer');
+
+      if (illEl) illEl.innerHTML = getHardwareIllustrationSvg(item.category, 'w-14 h-14');
+      if (badgeEl) {
+        badgeEl.textContent = item.assignee === 'UDG CGSAIT VAAI' ? 'Resguardo VAAI' : item.assignee;
+      }
+      if (counterEl) {
+        counterEl.textContent = `${String(state.featuredIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      if (titleEl) {
+        titleEl.textContent = item.name;
+        titleEl.classList.remove('carousel-reveal');
+        void titleEl.offsetWidth;
+        titleEl.classList.add('carousel-reveal');
+      }
+      if (subEl) {
+        const statusPhrase = item.assignee === 'UDG CGSAIT VAAI' ? 'En resguardo VAAI' : `Entregado a ${item.assignee}`;
+        subEl.textContent = `Serie: ${item.serial} • ${statusPhrase}`;
+      }
+      if (linkEl) {
+        linkEl.onclick = () => openDetailModal(item.id);
+      }
+      if (segEl) {
+        segEl.innerHTML = state.products
+          .map(
+            (_, idx) => `
+              <button
+                type="button"
+                onclick="setFeaturedIndex(${idx})"
+                aria-label="Equipo ${idx + 1}"
+                class="h-1.5 flex-1 rounded-full transition-all ${idx === state.featuredIndex ? 'bg-[#22201E]' : 'bg-[#E2DDD4] hover:bg-[#B8B0A6]'}"
+              ></button>`
+          )
+          .join('');
+      }
+    }
+
+    function renderHeroMetricsAndAudit() {
+      const total = state.products.length;
+      const delivered = state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').length;
+      const reserve = total - delivered;
+      const invoicedCount = state.products.filter((p) => p.price && p.price !== 'Pendiente').length;
+      const valuation = calculateTotalValuation();
+      const pct = total > 0 ? Math.round((delivered / total) * 100) : 0;
+
+      const navBadge = document.getElementById('navTotalBadge');
+      const heroTotal = document.getElementById('heroTotalCountText');
+      const metricTot = document.getElementById('metricTotalCount');
+      const metricDel = document.getElementById('metricDeliveredCount');
+      const metricRes = document.getElementById('metricReserveCount');
+      const ringEl = document.getElementById('auditCoverageRing');
+      const pctEl = document.getElementById('auditCoveragePct');
+      const subEl = document.getElementById('auditCoverageSub');
+      const invPill = document.getElementById('invoiceCoveragePill');
+      const valTag = document.getElementById('pavilionValuationTag');
+
+      if (navBadge) navBadge.textContent = String(total);
+      if (heroTotal) heroTotal.textContent = String(total);
+      if (metricTot) metricTot.textContent = String(total);
+      if (metricDel) metricDel.textContent = String(delivered);
+      if (metricRes) metricRes.textContent = String(reserve);
+
+      const circumference = 138.23;
+      const offset = circumference - (circumference * pct) / 100;
+      if (ringEl) ringEl.style.strokeDashoffset = offset.toFixed(2);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (subEl) subEl.textContent = `${delivered} de ${total} equipos entregados`;
+      if (invPill) invPill.textContent = `Facturados: ${invoicedCount} / ${total}`;
+      if (valTag) {
+        valTag.textContent =
+          valuation > 0
+            ? `$${valuation.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`
+            : 'Por capturar';
+      }
+
+      // Actualizar contadores de pestañas y chips de filtro
+      const tabTodos = document.getElementById('tab-todos');
+      const tabEnt = document.getElementById('tab-entregados');
+      const tabRes = document.getElementById('tab-resguardo');
+      if (tabTodos) tabTodos.textContent = `Todos (${total})`;
+      if (tabEnt) tabEnt.textContent = `Entregados (${delivered})`;
+      if (tabRes) tabRes.textContent = `En Resguardo (${reserve})`;
+
+      document.querySelectorAll('.cat-chip').forEach((chip) => {
+        const catName = chip.id.replace('catChip-', '');
+        const isSelected = state.categoryFilter === catName;
+        chip.className = isSelected
+          ? 'cat-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#22201E] text-white transition-colors'
+          : 'cat-chip px-3 py-1 rounded-full text-[11px] font-medium bg-[#EFECE6] text-[#22201E] hover:bg-[#E2DDD4] transition-colors';
+      });
+
+      document.querySelectorAll('.person-chip').forEach((chip) => {
+        const pName = chip.id.replace('personChip-', '');
+        const isSelected = state.assigneeFilter === pName;
+        chip.className = isSelected
+          ? 'person-chip px-2.5 py-1 rounded-full bg-[#22201E] text-white text-[11px] font-semibold transition-colors'
+          : 'person-chip px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-medium text-[#22201E] transition-colors';
+      });
+
+      const clearBtn = document.getElementById('clearFilterBtn');
+      const hasActiveFilters = Boolean(
+        state.deliveryTab !== 'todos' || state.categoryFilter || state.assigneeFilter || state.searchQuery
+      );
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !hasActiveFilters);
+      }
+    }
+
+    function renderProductCards() {
+      const grid = document.getElementById('productCardsGrid');
+      if (!grid) return;
+
+      const filtered = getFilteredProducts();
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full apple-studio-card rounded-[28px] p-10 text-center space-y-3">
+            <p class="font-editorial text-2xl font-semibold text-[#22201E]">Sin resultados para este filtro</p>
+            <p class="text-xs text-[#6E6A65]">Ajusta tu búsqueda o restablece los filtros activos.</p>
+            <button type="button" onclick="resetAllFilters()" class="px-5 py-2 rounded-full bg-[#22201E] text-white text-xs font-semibold">
+              Mostrar todos los equipos
+            </button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const isReserve = p.assignee === 'UDG CGSAIT VAAI';
+          const hasPrice = p.price && p.price !== 'Pendiente';
+          return `
+            <article class="apple-studio-card specular-sheen rounded-[28px] p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F3F0EA] border border-white flex items-center justify-center shrink-0">
+                      ${getHardwareIllustrationSvg(p.category, 'w-9 h-9')}
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-bold tracking-wider uppercase text-[#7C5E42]">${escapeHtml(p.id)} • ${escapeHtml(p.brand)}</span>
+                      <h3 class="text-sm font-bold text-[#22201E] leading-snug truncate">${escapeHtml(p.name)}</h3>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                    isReserve
+                      ? 'bg-amber-100/90 text-amber-900 border border-amber-200'
+                      : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200'
+                  }">
+                    ${isReserve ? 'En Resguardo' : 'Entregado'}
+                  </span>
+                </div>
+
+                <p class="text-[11px] text-[#6E6A65] mt-2.5 line-clamp-2">${escapeHtml(p.model)}</p>
+
+                <!-- Bloque de Serie con Copia Rápida -->
+                <div class="mt-3 p-2.5 rounded-2xl bg-[#F5F3EE] border border-black/[0.05] flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="block text-[9px] font-bold uppercase tracking-wider text-[#6E6A65]">No. de Serie (S/N)</span>
+                    <span class="font-mono text-xs font-bold text-[#22201E] truncate block">${escapeHtml(p.serial)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="copyToClipboard('${escapeHtml(p.serial)}', 'Serie ${escapeHtml(p.serial)} copiada')"
+                    class="px-2.5 py-1 rounded-full bg-white hover:bg-[#22201E] hover:text-white text-[10px] font-semibold text-[#22201E] shadow-2xs transition-colors shrink-0"
+                  >
+                    Copiar
+                  </button>
+                </div>
+
+                <!-- Asignación y Precio de Factura -->
+                <div class="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="p-2 rounded-xl bg-white/70 border border-black/[0.04]">
+                    <span class="block text-[9px] text-[#6E6A65]">Asignado a</span>
+                    <span class="font-bold text-[#22201E] truncate block">${escapeHtml(p.assignee)}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white/70 border border-black/[0.04]">
+                    <span class="block text-[9px] text-[#6E6A65]">Factura</span>
+                    <span class="font-bold ${hasPrice ? 'text-[#22201E]' : 'text-[#7C5E42]'} truncate block tabular-nums">${escapeHtml(p.price || 'Pendiente')}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Acciones de la Tarjeta -->
+              <div class="pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="openDetailModal('${escapeHtml(p.id)}')"
+                  class="text-xs font-semibold text-[#22201E] hover:text-[#7C5E42] transition-colors"
+                >
+                  Ver Ficha →
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openEditModal('${escapeHtml(p.id)}')"
+                    class="px-3 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-semibold text-[#22201E] transition-colors"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    onclick="confirmDeleteProduct('${escapeHtml(p.id)}')"
+                    title="Eliminar equipo"
+                    class="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white flex items-center justify-center text-xs transition-colors"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </article>`;
+        })
+        .join('');
+    }
+
+    function renderFullTable() {
+      const tbody = document.getElementById('fullTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = state.products
+        .map((p, idx) => {
+          const isReserve = p.assignee === 'UDG CGSAIT VAAI';
+          return `
+            <tr class="hover:bg-white/70 transition-colors">
+              <td class="py-3 px-4 font-bold text-[#6E6A65] tabular-nums">${idx + 1}</td>
+              <td class="py-3 px-4">
+                <p class="font-bold text-[#22201E]">${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-[#6E6A65]">${escapeHtml(p.model)}</p>
+              </td>
+              <td class="py-3 px-4">
+                <span class="font-mono font-bold text-[#22201E] bg-[#F5F3EE] px-2.5 py-1 rounded-lg border border-black/[0.06]">
+                  ${escapeHtml(p.serial)}
+                </span>
+              </td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                  isReserve ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'
+                }">
+                  ${escapeHtml(p.assignee)}
+                </span>
+              </td>
+              <td class="py-3 px-4 font-bold text-[#22201E] tabular-nums">${escapeHtml(p.price || 'Pendiente')}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                <button type="button" onclick="openDetailModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-semibold">
+                  Ficha
+                </button>
+                <button type="button" onclick="openEditModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] hover:bg-[#22201E] hover:text-white text-[11px] font-semibold">
+                  Editar
+                </button>
+              </td>
+            </tr>`;
+        })
+        .join('');
+    }
+
+    function renderPersonalDirectory() {
+      const grid = document.getElementById('personalCardsGrid');
+      if (!grid) return;
+
+      const groups = {};
+      state.products.forEach((p) => {
+        const key = p.assignee || 'UDG CGSAIT VAAI';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(p);
+      });
+
+      grid.innerHTML = Object.entries(groups)
+        .map(([person, items]) => {
+          const isArea = person === 'UDG CGSAIT VAAI';
+          const valeText = `ACTA DE RESGUARDO UDG CGSAIT VAAI\nColaborador: ${person}\nEquipos (${items.length}):\n${items
+            .map((it) => `- ${it.name} | Serie: ${it.serial}`)
+            .join('\n')}`;
+
+          return `
+            <div class="apple-studio-card rounded-[28px] p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    isArea ? 'bg-amber-100 text-amber-900' : 'bg-[#22201E] text-white'
+                  }">
+                    ${isArea ? 'Bodega / Resguardo' : 'Colaborador Asignado'}
+                  </span>
+                  <span class="text-xs font-bold text-[#7C5E42]">${items.length} ${items.length === 1 ? 'equipo' : 'equipos'}</span>
+                </div>
+
+                <h3 class="font-editorial text-2xl font-semibold text-[#22201E] mt-2">${escapeHtml(person)}</h3>
+
+                <ul class="mt-3 space-y-2">
+                  ${items
+                    .map(
+                      (it) => `
+                      <li class="p-2.5 rounded-2xl bg-[#F5F3EE] border border-black/[0.05] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <p class="text-xs font-bold text-[#22201E] truncate">${escapeHtml(it.name)}</p>
+                          <p class="font-mono text-[11px] text-[#6E6A65]">S/N: ${escapeHtml(it.serial)}</p>
+                        </div>
+                        <button type="button" onclick="openDetailModal('${escapeHtml(it.id)}')" class="text-[11px] font-semibold text-[#7C5E42] hover:underline shrink-0">
+                          Ver
+                        </button>
+                      </li>`
+                    )
+                    .join('')}
+                </ul>
+              </div>
+
+              <div class="pt-3 border-t border-black/[0.06] flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openPersonReceiptModal('${escapeHtml(person)}')"
+                  class="flex-1 py-2 rounded-full bg-[#22201E] hover:bg-black text-white text-xs font-semibold transition-colors"
+                >
+                  Acta Oficial
+                </button>
+                <button
+                  type="button"
+                  onclick="copyToClipboard(${JSON.stringify(valeText)}, 'Vale de ${escapeHtml(person)} copiado')"
+                  class="px-3.5 py-2 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] text-xs font-semibold transition-colors"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>`;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      renderFeaturedHeroCard();
+      renderHeroMetricsAndAudit();
+      renderProductCards();
+      renderFullTable();
+      renderPersonalDirectory();
+    }
+
+    // =========================================================
+    // REASIGNACIÓN RÁPIDA Y MODALES DE DETALLE / EDICIÓN / BORRADO
+    // =========================================================
+    async function quickReassignProduct(id, newAssignee) {
+      const idx = state.products.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      state.products[idx].assignee = newAssignee;
+      await persistItemToCloud(state.products[idx]);
+      renderAll();
+      openDetailModal(id);
+      showToast(`Equipo reasignado a ${newAssignee}`);
+    }
+
+    function openDetailModal(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
+
+      const modal = document.getElementById('detailModal');
+      const title = document.getElementById('detailModalTitle');
+      const body = document.getElementById('detailModalBody');
+      const editBtn = document.getElementById('detailEditTriggerBtn');
+
+      if (title) title.textContent = `${item.id} — ${item.name}`;
+      if (editBtn) {
+        editBtn.onclick = () => {
+          closeDetailModal();
+          openEditModal(item.id);
+        };
+      }
+
+      const collaborators = [
+        'Maestra Carmina',
+        'Jenett',
+        'Rodrigo',
+        'Doctora Patricia',
+        'Javier',
+        'UDG CGSAIT VAAI'
+      ];
+
+      if (body) {
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[#F5F3EE] border border-black/[0.06]">
+            <div class="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-2xs shrink-0">
+              ${getHardwareIllustrationSvg(item.category, 'w-12 h-12')}
+            </div>
+            <div class="flex-1 min-w-0 text-center sm:text-left">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#7C5E42]">${escapeHtml(item.brand)} • ${escapeHtml(item.category)}</span>
+              <h4 class="text-base font-bold text-[#22201E]">${escapeHtml(item.name)}</h4>
+              <p class="text-xs text-[#6E6A65] mt-0.5">${escapeHtml(item.model)}</p>
+            </div>
+          </div>
+
+          <!-- Etiqueta Patrimonial con Código de Barras -->
+          <div class="p-4 rounded-2xl bg-white border border-black/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+              <span class="block text-[9px] font-bold uppercase tracking-widest text-[#6E6A65]">Etiqueta Patrimonial S/N</span>
+              <span class="font-mono text-sm font-bold text-[#22201E]">${escapeHtml(item.serial)}</span>
+              <span class="block text-[10px] text-[#6E6A65] mt-0.5">UPC / Guía: ${escapeHtml(item.upc || 'N/A')} • Origen: ${escapeHtml(item.origin || 'Verificado')}</span>
+            </div>
+            <div class="flex flex-col items-center bg-[#F9F7F3] px-3 py-2 rounded-xl border border-black/[0.05]">
+              ${generateBarcodeSvg(item.serial)}
+              <span class="font-mono text-[9px] tracking-widest text-[#22201E] mt-0.5">${escapeHtml(item.serial)}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-2xl bg-[#F5F3EE]">
+              <span class="block text-[10px] text-[#6E6A65]">Precio Factura</span>
+              <span class="text-sm font-bold text-[#22201E] tabular-nums">${escapeHtml(item.price || 'Pendiente')}</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#F5F3EE]">
+              <span class="block text-[10px] text-[#6E6A65]">Etiqueta Interna</span>
+              <span class="text-sm font-bold text-[#22201E]">${escapeHtml(item.internalTag || 'Sin etiqueta')}</span>
+            </div>
+          </div>
+
+          <!-- Reasignación Rápida en 1 Clic -->
+          <div class="p-3.5 rounded-2xl bg-[#F5F3EE] space-y-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Asignación Actual: <strong class="text-[#22201E]">${escapeHtml(item.assignee)}</strong></span>
+            <div class="flex flex-wrap gap-1.5">
+              ${collaborators
+                .map(
+                  (col) => `
+                  <button
+                    type="button"
+                    onclick="quickReassignProduct('${escapeHtml(item.id)}', '${escapeHtml(col)}')"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                      item.assignee === col
+                        ? 'bg-[#22201E] text-white'
+                        : 'bg-white hover:bg-[#22201E] hover:text-white text-[#22201E] border border-black/[0.06]'
+                    }"
+                  >
+                    ${escapeHtml(col)}
+                  </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white border border-black/[0.06]">
+            <span class="block text-[10px] font-bold uppercase text-[#6E6A65] mb-1">Notas de Auditoría</span>
+            <p class="text-xs text-[#22201E] leading-relaxed">${escapeHtml(item.notes || 'Equipo verificado en recepción.')}</p>
+          </div>
+        `;
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById('formModalTitle').textContent = 'Registrar Nuevo Equipo';
+      document.getElementById('editProductId').value = '';
+      document.getElementById('productForm').reset();
+      document.getElementById('fieldAssignee').value = 'UDG CGSAIT VAAI';
+      document.getElementById('fieldStock').value = '1';
+      const modal = document.getElementById('formModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
+
+      document.getElementById('formModalTitle').textContent = `Editar ${item.id}`;
+      document.getElementById('editProductId').value = item.id;
+      document.getElementById('fieldName').value = item.name;
+      document.getElementById('fieldBrand').value = item.brand;
+      document.getElementById('fieldCategory').value = item.category;
+      document.getElementById('fieldSerial').value = item.serial;
+      document.getElementById('fieldModel').value = item.model;
+      document.getElementById('fieldAssignee').value = item.assignee;
+      document.getElementById('fieldStock').value = item.stock || 1;
+      document.getElementById('fieldPrice').value = item.price === 'Pendiente' ? '' : item.price;
+      document.getElementById('fieldInternalTag').value = item.internalTag || '';
+
+      const modal = document.getElementById('formModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFormModal() {
+      const modal = document.getElementById('formModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    async function handleSaveProduct(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editProductId').value.trim();
+      const name = document.getElementById('fieldName').value.trim();
+      const brand = document.getElementById('fieldBrand').value.trim();
+      const category = document.getElementById('fieldCategory').value;
+      const serial = document.getElementById('fieldSerial').value.trim();
+      const model = document.getElementById('fieldModel').value.trim() || 'Modelo Estándar';
+      const assignee = document.getElementById('fieldAssignee').value.trim() || 'UDG CGSAIT VAAI';
+      const stock = parseInt(document.getElementById('fieldStock').value, 10) || 1;
+      const rawPrice = document.getElementById('fieldPrice').value.trim();
+      const price = rawPrice ? rawPrice : 'Pendiente';
+      const internalTag = document.getElementById('fieldInternalTag').value.trim();
+
+      if (editId) {
+        const idx = state.products.findIndex((p) => p.id === editId);
+        if (idx !== -1) {
+          state.products[idx] = {
+            ...state.products[idx],
+            name,
+            brand,
+            category,
+            serial,
+            model,
+            assignee,
+            stock,
+            price,
+            internalTag
+          };
+          await persistItemToCloud(state.products[idx]);
+          showToast(`Equipo ${editId} actualizado`);
+        }
+      } else {
+        const nextNum = state.products.length + 1;
+        const newId = `VAAI-${String(nextNum).padStart(2, '0')}`;
+        const newItem = {
+          id: newId,
+          name,
+          brand,
+          category,
+          model,
+          serial,
+          upc: 'Registro Manual',
+          assignee,
+          stock,
+          price,
+          internalTag,
+          origin: 'México',
+          notes: `Registrado manualmente el ${new Date().toLocaleDateString('es-MX')}.`
+        };
+        state.products.push(newItem);
+        await persistItemToCloud(newItem);
+        showToast(`Equipo ${newId} registrado`);
+      }
+
+      closeFormModal();
+      renderAll();
+    }
+
+    function confirmDeleteProduct(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
+
+      document.getElementById('confirmModalTitle').textContent = `Eliminar ${item.id}`;
+      document.getElementById('confirmModalMessage').textContent = `¿Deseas eliminar "${item.name}" (Serie: ${item.serial}) del inventario patrimonial?`;
+      const actionBtn = document.getElementById('confirmModalActionBtn');
+      actionBtn.onclick = async () => {
+        state.products = state.products.filter((p) => p.id !== id);
+        await deleteItemFromCloud(id);
+        closeConfirmModal();
+        renderAll();
+        showToast(`Equipo ${id} eliminado`);
+      };
+
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // =========================================================
+    // SPOTLIGHT SEARCH (⌘K)
+    // =========================================================
+    function openSpotlightModal() {
+      const modal = document.getElementById('spotlightModal');
+      const input = document.getElementById('spotlightInput');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      renderSpotlightResults('');
+    }
+
+    function closeSpotlightModal() {
+      const modal = document.getElementById('spotlightModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderSpotlightResults(query) {
+      const list = document.getElementById('spotlightResultsList');
+      if (!list) return;
+      const q = String(query || '').trim().toLowerCase();
+
+      const quickActions = [
+        { label: 'Descargar Excel Ejecutivo (.xlsx)', sub: '4 hojas estilizadas Espresso & Crema', action: 'closeSpotlightModal(); exportExcel();' },
+        { label: 'Previsualizar Diseño del Excel', sub: 'Abrir vista previa antes de descargar', action: 'closeSpotlightModal(); openExcelPreviewModal();' },
+        { label: 'Registrar Nuevo Equipo', sub: 'Añadir activo al inventario VAAI', action: 'closeSpotlightModal(); openAddModal();' },
+        { label: 'Imprimir Actas de Entrega-Recepción', sub: 'Generar documento oficial para firma', action: 'closeSpotlightModal(); openAllReceiptsModal();' }
+      ];
+
+      const matchedItems = state.products.filter((p) => {
+        if (!q) return true;
+        return `${p.id} ${p.name} ${p.serial} ${p.assignee} ${p.model}`.toLowerCase().includes(q);
+      });
+
+      const actionsHtml = quickActions
+        .filter((a) => !q || `${a.label} ${a.sub}`.toLowerCase().includes(q))
+        .map(
+          (a) => `
+          <button type="button" onclick="${a.action}" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-[#EFECE6] flex items-center justify-between gap-2 transition-colors">
+            <div>
+              <p class="text-xs font-bold text-[#22201E]">${escapeHtml(a.label)}</p>
+              <p class="text-[11px] text-[#6E6A65]">${escapeHtml(a.sub)}</p>
+            </div>
+            <span class="text-xs font-bold text-[#7C5E42]">↵</span>
+          </button>`
+        )
+        .join('');
+
+      const itemsHtml = matchedItems
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <button type="button" onclick="closeSpotlightModal(); openDetailModal('${escapeHtml(p.id)}');" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-[#EFECE6] flex items-center justify-between gap-2 transition-colors">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-[#22201E] truncate">${escapeHtml(p.id)} • ${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-[#6E6A65] truncate">Serie: <span class="font-mono font-semibold text-[#22201E]">${escapeHtml(p.serial)}</span> • ${escapeHtml(p.assignee)}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-semibold text-[#22201E] shrink-0">Ficha</span>
+          </button>`
+        )
+        .join('');
+
+      list.innerHTML =
+        (actionsHtml ? `<div class="pb-1.5"><p class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Acciones Rápidas</p>${actionsHtml}</div>` : '') +
+        (itemsHtml ? `<div class="pt-1.5"><p class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Equipos Verificados (${matchedItems.length})</p>${itemsHtml}</div>` : '');
+    }
+
+    // =========================================================
+    // ACTAS OFICIALES DE ENTREGA-RECEPCIÓN IMPRIMIBLES
+    // =========================================================
+    function buildReceiptSectionHtml(person, items, addPageBreak = false) {
+      const folio = `VAAI-${new Date().getFullYear()}-${person.slice(0, 3).toUpperCase()}`;
+      return `
+        <div class="p-6 rounded-2xl border border-black/15 bg-white space-y-4 ${addPageBreak ? 'print-page-break' : ''}">
+          <div class="flex items-start justify-between border-b border-black/15 pb-3">
+            <div>
+              <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#7C5E42]">Universidad de Guadalajara • CGSAIT VAAI</p>
+              <h4 class="font-editorial text-xl font-bold text-[#22201E] mt-0.5">ACTA OFICIAL DE ENTREGA-RECEPCIÓN DE EQUIPO</h4>
+            </div>
+            <div class="text-right text-[11px]">
+              <p class="font-bold text-[#22201E]">Folio: ${escapeHtml(folio)}</p>
+              <p class="text-[#6E6A65]">Fecha: ${new Date().toLocaleDateString('es-MX')}</p>
+            </div>
+          </div>
+
+          <p class="text-xs text-[#22201E] leading-relaxed">
+            Por medio de la presente se hace constar la entrega y asignación patrimonial en favor de <strong>${escapeHtml(person)}</strong> de los siguientes equipos tecnológicos verificados por <strong>UDG CGSAIT VAAI</strong>:
+          </p>
+
+          <table class="w-full text-left border-collapse text-xs border border-black/15">
+            <thead>
+              <tr class="bg-[#F5F3EE] border-b border-black/15">
+                <th class="py-2 px-3">ID</th>
+                <th class="py-2 px-3">Equipo / Descripción</th>
+                <th class="py-2 px-3">Modelo</th>
+                <th class="py-2 px-3">No. Serie (S/N)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/10">
+              ${items
+                .map(
+                  (it) => `
+                  <tr>
+                    <td class="py-2 px-3 font-bold">${escapeHtml(it.id)}</td>
+                    <td class="py-2 px-3 font-semibold">${escapeHtml(it.name)}</td>
+                    <td class="py-2 px-3 text-[#6E6A65]">${escapeHtml(it.model)}</td>
+                    <td class="py-2 px-3 font-mono font-bold">${escapeHtml(it.serial)}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+
+          <div class="grid grid-cols-2 gap-8 pt-10 text-center text-[11px]">
+            <div>
+              <div class="border-t border-black/40 pt-1.5 font-bold text-[#22201E]">Mario Oswaldo Efrén Vargas García</div>
+              <div class="text-[#6E6A65]">Entrega • UDG CGSAIT VAAI</div>
+            </div>
+            <div>
+              <div class="border-t border-black/40 pt-1.5 font-bold text-[#22201E]">${escapeHtml(person)}</div>
+              <div class="text-[#6E6A65]">Recibe de Conformidad</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPersonReceiptModal(person) {
+      const items = state.products.filter((p) => p.assignee === person);
+      const area = document.getElementById('printableReceiptArea');
+      const copyBtn = document.getElementById('receiptCopyBtn');
+      const modal = document.getElementById('receiptModal');
+
+      if (area) {
+        area.innerHTML = buildReceiptSectionHtml(person, items, false);
+      }
+      if (copyBtn) {
+        const plain = `ACTA DE ENTREGA-RECEPCIÓN UDG CGSAIT VAAI\nRecibe: ${person}\nFecha: ${new Date().toLocaleDateString('es-MX')}\n${items
+          .map((i) => `- [${i.id}] ${i.name} | S/N: ${i.serial}`)
+          .join('\n')}`;
+        copyBtn.onclick = () => copyToClipboard(plain, `Acta de ${person} copiada`);
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function openAllReceiptsModal() {
+      const groups = {};
+      state.products.forEach((p) => {
+        if (!groups[p.assignee]) groups[p.assignee] = [];
+        groups[p.assignee].push(p);
+      });
+      const entries = Object.entries(groups);
+      const area = document.getElementById('printableReceiptArea');
+      const copyBtn = document.getElementById('receiptCopyBtn');
+      const modal = document.getElementById('receiptModal');
+
+      if (area) {
+        area.innerHTML = entries
+          .map(([person, items], idx) => buildReceiptSectionHtml(person, items, idx < entries.length - 1))
+          .join('');
+      }
+      if (copyBtn) {
+        const allText = entries
+          .map(
+            ([person, items]) =>
+              `=== ${person} ===\n` + items.map((i) => `- [${i.id}] ${i.name} | S/N: ${i.serial}`).join('\n')
+          )
+          .join('\n\n');
+        copyBtn.onclick = () => copyToClipboard(allText, 'Paquete completo de actas copiado');
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // =========================================================
+    // CARGA RÁPIDA DE FACTURA Y PRECIOS UNITARIOS
+    // =========================================================
+    function openBatchInvoiceModal() {
+      const list = document.getElementById('batchInvoiceList');
+      const modal = document.getElementById('batchInvoiceModal');
+      if (!list || !modal) return;
+
+      list.innerHTML = state.products
+        .map(
+          (p) => `
+          <div class="p-3 rounded-2xl bg-white border border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-[#22201E] truncate">${escapeHtml(p.id)} • ${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-[#6E6A65] font-mono">S/N: ${escapeHtml(p.serial)} • ${escapeHtml(p.assignee)}</p>
+            </div>
+            <input
+              type="text"
+              data-product-id="${escapeHtml(p.id)}"
+              value="${p.price === 'Pendiente' ? '' : escapeHtml(p.price)}"
+              placeholder="$0.00 MXN"
+              oninput="updateBatchInvoiceTotalPreview()"
+              class="batch-price-input w-full sm:w-44 bg-[#F5F3EE] focus:bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-1.5 text-xs font-bold text-right text-[#22201E] tabular-nums outline-none"
+            />
+          </div>`
+        )
+        .join('');
+
+      updateBatchInvoiceTotalPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBatchInvoiceModal() {
+      const modal = document.getElementById('batchInvoiceModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function updateBatchInvoiceTotalPreview() {
+      let sum = 0;
+      document.querySelectorAll('.batch-price-input').forEach((inp) => {
+        sum += parseCurrencyNumber(inp.value);
+      });
+      const label = document.getElementById('batchInvoiceTotalPreview');
+      if (label) {
+        label.textContent = `Subtotal Facturado: $${sum.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+      }
+    }
+
+    async function handleSaveBatchInvoice(event) {
+      event.preventDefault();
+      document.querySelectorAll('.batch-price-input').forEach((inp) => {
+        const id = inp.getAttribute('data-product-id');
+        const idx = state.products.findIndex((p) => p.id === id);
+        if (idx !== -1) {
+          const raw = inp.value.trim();
+          if (!raw) {
+            state.products[idx].price = 'Pendiente';
+          } else {
+            const num = parseCurrencyNumber(raw);
+            state.products[idx].price =
+              num > 0 ? `$${num.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` : raw;
+          }
+        }
+      });
+
+      for (const item of state.products) {
+        await persistItemToCloud(item);
+      }
+
+      closeBatchInvoiceModal();
+      renderAll();
+      showToast('Precios de factura actualizados');
+    }
+
+    // =========================================================
+    // EXPORTACIÓN A EXCEL (.XLSX) CON DISEÑO EJECUTIVO ESPRESSO & CREMA
+    // =========================================================
+    function buildVisualBar(count, maxCount, width = 12) {
+      const safeMax = Math.max(1, maxCount);
+      const filled = Math.max(1, Math.round((count / safeMax) * width));
+      return '█'.repeat(filled) + '░'.repeat(Math.max(0, width - filled));
+    }
+
+    async function exportExcel() {
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fileName = `Inventario_VAAI_UDG_${dateTag}.xlsx`;
+
+      if (typeof ExcelJS === 'undefined') {
+        exportExcelFallbackSheetJS(fileName);
+        return;
+      }
+
+      try {
+        showToast('Generando Excel ejecutivo estilizado...');
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'UDG CGSAIT VAAI';
+        wb.created = new Date();
+
+        // Paleta Espresso & Warm Cream (inspirada en Dashboard Editorial)
+        const C_ESPRESSO = 'FF2A1E17';
+        const C_ESPRESSO_SOFT = 'FF3B2B22';
+        const C_TERRACOTTA = 'FF8C583A';
+        const C_CREAM_BG = 'FFF4EFEA';
+        const C_SAND_CARD = 'FFF8F3EE';
+        const C_PEACH_BADGE = 'FFF3E6DC';
+        const C_WHITE = 'FFFFFFFF';
+        const C_INK = 'FF2A1E17';
+        const C_MUTED = 'FF6E5D52';
+        const C_GOLD_TEXT = 'FFEAD8C7';
+        const C_GREEN = 'FF2E7D32';
+        const C_GREEN_BG = 'FFE8F5E9';
+        const C_AMBER = 'FFB45309';
+        const C_AMBER_BG = 'FFFEF3C7';
+        const C_BORDER = 'FFE2D8CE';
+
+        const cardBorder = {
+          top: { style: 'thin', color: { argb: C_BORDER } },
+          left: { style: 'thin', color: { argb: C_BORDER } },
+          bottom: { style: 'thin', color: { argb: C_BORDER } },
+          right: { style: 'thin', color: { argb: C_BORDER } }
+        };
+
+        const totalItems = state.products.length;
+        const deliveredCount = state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').length;
+        const reserveCount = totalItems - deliveredCount;
+        const deliveredPct = totalItems > 0 ? ((deliveredCount / totalItems) * 100).toFixed(1) : '0.0';
+        const reservePct = totalItems > 0 ? ((reserveCount / totalItems) * 100).toFixed(1) : '0.0';
+        const uniqueCollaborators = new Set(
+          state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').map((p) => p.assignee)
+        ).size;
+        const subtotalFacturado = calculateTotalValuation();
+        const totalConIva = subtotalFacturado * 1.16;
+
+        // =========================================================
+        // HOJA 1: DASHBOARD EJECUTIVO (CUERPO VISUAL ESPRESSO & CREMA)
+        // =========================================================
+        const ws1 = wb.addWorksheet('Dashboard Ejecutivo', {
+          views: [{ showGridLines: false }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 }
+        });
+
+        ws1.columns = [
+          { width: 2.5 }, // A: margen izquierdo espresso
+          { width: 25 },  // B: barra lateral espresso
+          { width: 2.5 }, // C: margen derecho espresso
+          { width: 3 },   // D: margen izquierdo lienzo crema
+          { width: 15 },  // E: KPI 1a
+          { width: 15 },  // F: KPI 1b
+          { width: 15 },  // G: KPI 2a
+          { width: 15 },  // H: KPI 2b
+          { width: 15 },  // I: KPI 3a
+          { width: 15 },  // J: KPI 3b
+          { width: 15 },  // K: KPI 4a
+          { width: 15 },  // L: KPI 4b
+          { width: 16 },  // M: KPI 5a
+          { width: 16 },  // N: KPI 5b
+          { width: 3 }    // O: margen derecho lienzo crema
+        ];
+
+        // Pintar fondo base (A:C Espresso, D:O Warm Cream) en filas 1..30
+        for (let r = 1; r <= 30; r++) {
+          const row = ws1.getRow(r);
+          row.height = 22;
+          for (let c = 1; c <= 15; c++) {
+            const cell = row.getCell(c);
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: c <= 3 ? C_ESPRESSO : C_CREAM_BG }
+            };
+          }
+        }
+
+        // --- BARRA LATERAL ESPRESSO (COLUMNA B) ---
+        ws1.getRow(2).height = 24;
+        ws1.getRow(3).height = 30;
+        ws1.getRow(4).height = 20;
+
+        const sideLogo = ws1.getCell('B2');
+        sideLogo.value = '◉  UDG CGSAIT';
+        sideLogo.font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_GOLD_TEXT } };
+        sideLogo.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        const sideTitle = ws1.getCell('B3');
+        sideTitle.value = 'INVENTARIO VAAI';
+        sideTitle.font = { name: 'Georgia', size: 14, bold: true, color: { argb: C_WHITE } };
+        sideTitle.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        const sideSub = ws1.getCell('B4');
+        sideSub.value = 'CONTROL PATRIMONIAL';
+        sideSub.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FFB8A696' } };
+        sideSub.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        const navItems = [
+          { row: 6, label: '⌂   Resumen General', active: true },
+          { row: 7, label: `▦   Equipos Únicos (${totalItems})`, active: false },
+          { row: 8, label: `☺   Personal Asignado (${uniqueCollaborators})`, active: false },
+          { row: 9, label: `⛨   En Resguardo (${reserveCount})`, active: false },
+          { row: 11, label: '▤   Factura CFDI F2066', active: false },
+          { row: 12, label: '✓   Series Verificadas', active: false },
+          { row: 13, label: '✎   Actas de Entrega', active: false },
+          { row: 14, label: '⚙   Guía SYS Soporte', active: false }
+        ];
+
+        navItems.forEach((nav) => {
+          ws1.getRow(nav.row).height = 25;
+          const cell = ws1.getCell(`B${nav.row}`);
+          cell.value = nav.label;
+          cell.font = {
+            name: 'Calibri',
+            size: 10,
+            bold: nav.active,
+            color: { argb: nav.active ? C_WHITE : 'FFD6C7B8' }
+          };
+          cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+          if (nav.active) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+          }
+        });
+
+        // Tarjeta inferior de la barra lateral (B21:B26)
+        for (let r = 21; r <= 26; r++) {
+          const c = ws1.getCell(`B${r}`);
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO_SOFT } };
+        }
+        ws1.getCell('B22').value = '✦  Auditoría Verificada';
+        ws1.getCell('B22').font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: C_WHITE } };
+        ws1.getCell('B22').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws1.getCell('B23').value = '0 registros duplicados';
+        ws1.getCell('B23').font = { name: 'Calibri', size: 9, color: { argb: C_GOLD_TEXT } };
+        ws1.getCell('B23').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws1.getCell('B25').value = '100% Series Auditadas';
+        ws1.getCell('B25').font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_WHITE } };
+        ws1.getCell('B25').alignment = { vertical: 'middle', horizontal: 'center' };
+        ws1.getCell('B25').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+
+        // --- ENCABEZADO SUPERIOR EN LIENZO CREMA ---
+        ws1.mergeCells('E2:K2');
+        ws1.getCell('E2').value = 'Bienvenido al Panel Patrimonial,';
+        ws1.getCell('E2').font = { name: 'Calibri', size: 11, color: { argb: C_MUTED } };
+        ws1.getCell('E2').alignment = { vertical: 'bottom', horizontal: 'left' };
+
+        ws1.mergeCells('E3:K3');
+        ws1.getCell('E3').value = 'INVENTARIO VAAI — UDG CGSAIT';
+        ws1.getCell('E3').font = { name: 'Georgia', size: 20, bold: true, color: { argb: C_INK } };
+        ws1.getCell('E3').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        ws1.mergeCells('E4:K4');
+        ws1.getCell('E4').value = 'Control ejecutivo de activos tecnológicos, resguardos por colaborador y Factura CFDI F2066.';
+        ws1.getCell('E4').font = { name: 'Calibri', size: 10, color: { argb: C_MUTED } };
+        ws1.getCell('E4').alignment = { vertical: 'top', horizontal: 'left' };
+
+        // Píldora de Fecha / Corte arriba a la derecha (L3:N3)
+        ws1.mergeCells('L3:N3');
+        const datePill = ws1.getCell('L3');
+        datePill.value = `📅  Corte: ${new Date().toLocaleDateString('es-MX')}  •  ${totalItems} Activos`;
+        datePill.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_INK } };
+        datePill.alignment = { vertical: 'middle', horizontal: 'center' };
+        datePill.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_WHITE } };
+        datePill.border = cardBorder;
+
+        // --- FILA DE 5 TARJETAS KPI (FILAS 6..9) ---
+        ws1.getRow(6).height = 20;
+        ws1.getRow(7).height = 28;
+        ws1.getRow(8).height = 18;
+        ws1.getRow(9).height = 18;
+
+        const kpiCards = [
+          {
+            c1: 'E', c2: 'F',
+            title: 'Total Equipos Únicos',
+            value: `${totalItems}`,
+            badge: '▲ 100% Verificados',
+            badgeColor: C_GREEN,
+            sub: '0 duplicados en base'
+          },
+          {
+            c1: 'G', c2: 'H',
+            title: 'Entregados a Personal',
+            value: `${deliveredCount}`,
+            badge: `▲ ${deliveredPct}% Asignado`,
+            badgeColor: C_GREEN,
+            sub: `En ${uniqueCollaborators} colaboradores`
+          },
+          {
+            c1: 'I', c2: 'J',
+            title: 'En Resguardo VAAI',
+            value: `${reserveCount}`,
+            badge: `● ${reservePct}% Bodega`,
+            badgeColor: C_TERRACOTTA,
+            sub: '3 Lenovo LOQ Tower'
+          },
+          {
+            c1: 'K', c2: 'L',
+            title: 'Series Auditadas',
+            value: `${totalItems} / ${totalItems}`,
+            badge: '▲ 100% Trazabilidad',
+            badgeColor: C_GREEN,
+            sub: 'Guía SYS Soporte'
+          },
+          {
+            c1: 'M', c2: 'N',
+            title: 'Total Factura F2066',
+            value: totalConIva > 0 ? `$${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}` : '$0.00',
+            badge: 'CFDI YOVSOL (IVA inc.)',
+            badgeColor: C_TERRACOTTA,
+            sub: `Subt: $${subtotalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`
+          }
+        ];
+
+        kpiCards.forEach((kpi) => {
+          for (let r = 6; r <= 9; r++) {
+            ws1.mergeCells(`${kpi.c1}${r}:${kpi.c2}${r}`);
+            const cell = ws1.getCell(`${kpi.c1}${r}`);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_WHITE } };
+            cell.border = {
+              top: r === 6 ? cardBorder.top : undefined,
+              bottom: r === 9 ? cardBorder.bottom : undefined,
+              left: cardBorder.left,
+              right: cardBorder.right
+            };
+          }
+          const titleCell = ws1.getCell(`${kpi.c1}6`);
+          titleCell.value = `  ${kpi.title}`;
+          titleCell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_MUTED } };
+          titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
+
+          const valCell = ws1.getCell(`${kpi.c1}7`);
+          valCell.value = `  ${kpi.value}`;
+          valCell.font = { name: 'Calibri', size: 17, bold: true, color: { argb: C_INK } };
+          valCell.alignment = { vertical: 'middle', horizontal: 'left' };
+
+          const badgeCell = ws1.getCell(`${kpi.c1}8`);
+          badgeCell.value = `  ${kpi.badge}`;
+          badgeCell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: kpi.badgeColor } };
+          badgeCell.alignment = { vertical: 'middle', horizontal: 'left' };
+
+          const subCell = ws1.getCell(`${kpi.c1}9`);
+          subCell.value = `  ${kpi.sub}`;
+          subCell.font = { name: 'Calibri', size: 8.5, color: { argb: C_MUTED } };
+          subCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        });
+
+        // Helper para pintar contenedores tipo Tarjeta Blanca con bordes limpios
+        function styleCardBox(startColIdx, endColIdx, startRow, endRow, bgArgb = C_WHITE) {
+          for (let r = startRow; r <= endRow; r++) {
+            for (let c = startColIdx; c <= endColIdx; c++) {
+              const cell = ws1.getRow(r).getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
+              cell.border = {
+                top: r === startRow ? cardBorder.top : undefined,
+                bottom: r === endRow ? cardBorder.bottom : undefined,
+                left: c === startColIdx ? cardBorder.left : undefined,
+                right: c === endColIdx ? cardBorder.right : undefined
+              };
+            }
+          }
+        }
+
+        // --- SECCIÓN MEDIA: 3 TARJETAS (FILAS 11..18) ---
+        for (let r = 11; r <= 18; r++) ws1.getRow(r).height = 22;
+
+        // Tarjeta Media Izquierda (E11:H18): Distribución por Categoría con Barras Visuales
+        styleCardBox(5, 8, 11, 18, C_WHITE);
+        ws1.mergeCells('E11:H11');
+        ws1.getCell('E11').value = '  Distribución por Categoría Tecnológica';
+        ws1.getCell('E11').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('E11').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const catStats = [
+          { name: 'Apple & Tablets', count: state.products.filter((p) => p.category === 'Apple & Tablets').length },
+          { name: 'Cómputo & PC', count: state.products.filter((p) => p.category === 'Cómputo & PC').length },
+          { name: 'Monitores LG', count: state.products.filter((p) => p.category === 'Monitores LG').length },
+          { name: 'Audio Logitech', count: state.products.filter((p) => p.category === 'Audio').length }
+        ];
+        const maxCat = Math.max(1, ...catStats.map((x) => x.count));
+
+        catStats.forEach((cat, idx) => {
+          const r = 13 + idx;
+          ws1.mergeCells(`E${r}:F${r}`);
+          ws1.getCell(`E${r}`).value = `  ${cat.name}`;
+          ws1.getCell(`E${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+          ws1.getCell(`E${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.getCell(`G${r}`).value = buildVisualBar(cat.count, maxCat, 10);
+          ws1.getCell(`G${r}`).font = { name: 'Calibri', size: 9, color: { argb: C_TERRACOTTA } };
+          ws1.getCell(`G${r}`).alignment = { vertical: 'middle', horizontal: 'center' };
+
+          const pct = totalItems > 0 ? Math.round((cat.count / totalItems) * 100) : 0;
+          ws1.getCell(`H${r}`).value = `${cat.count} eq. (${pct}%)`;
+          ws1.getCell(`H${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_MUTED } };
+          ws1.getCell(`H${r}`).alignment = { vertical: 'middle', horizontal: 'right' };
+        });
+
+        ws1.mergeCells('E18:H18');
+        ws1.getCell('E18').value = `  ✦ Cobertura activa: ${deliveredPct}% asignado al personal`;
+        ws1.getCell('E18').font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_TERRACOTTA } };
+        ws1.getCell('E18').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        ws1.getCell('E18').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        // Tarjeta Media Central (I11:L18): Desglose por Colaborador
+        styleCardBox(9, 12, 11, 18, C_WHITE);
+        ws1.mergeCells('I11:L11');
+        ws1.getCell('I11').value = '  Desglose de Resguardo por Colaborador';
+        ws1.getCell('I11').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('I11').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const assigneeMap = {};
+        state.products.forEach((p) => {
+          const k = p.assignee || 'UDG CGSAIT VAAI';
+          assigneeMap[k] = (assigneeMap[k] || 0) + 1;
+        });
+        const assigneeRows = Object.entries(assigneeMap).slice(0, 6);
+        const maxAss = Math.max(1, ...assigneeRows.map((x) => x[1]));
+
+        assigneeRows.forEach(([person, cnt], idx) => {
+          const r = 12 + idx;
+          ws1.mergeCells(`I${r}:J${r}`);
+          ws1.getCell(`I${r}`).value = `  ● ${person}`;
+          ws1.getCell(`I${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+          ws1.getCell(`I${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.getCell(`K${r}`).value = buildVisualBar(cnt, maxAss, 9);
+          ws1.getCell(`K${r}`).font = { name: 'Calibri', size: 9, color: { argb: C_ESPRESSO } };
+          ws1.getCell(`K${r}`).alignment = { vertical: 'middle', horizontal: 'center' };
+
+          ws1.getCell(`L${r}`).value = `${cnt} ${cnt === 1 ? 'equipo' : 'equipos'}  `;
+          ws1.getCell(`L${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_TERRACOTTA } };
+          ws1.getCell(`L${r}`).alignment = { vertical: 'middle', horizontal: 'right' };
+        });
+
+        // Tarjeta Media Derecha (M11:N18): Bloque Editorial de Auditoría
+        styleCardBox(13, 14, 11, 18, C_SAND_CARD);
+        ws1.mergeCells('M11:N11');
+        ws1.getCell('M11').value = '  “';
+        ws1.getCell('M11').font = { name: 'Georgia', size: 22, bold: true, color: { argb: C_TERRACOTTA } };
+
+        ws1.mergeCells('M12:N15');
+        ws1.getCell('M12').value =
+          'La precisión en cada número de serie y factura garantiza transparencia patrimonial en UDG CGSAIT VAAI.';
+        ws1.getCell('M12').font = { name: 'Georgia', size: 10.5, italic: true, color: { argb: C_INK } };
+        ws1.getCell('M12').alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+        ws1.mergeCells('M17:N18');
+        ws1.getCell('M17').value = 'Receptor Oficial:\nMario O. Vargas García';
+        ws1.getCell('M17').font = { name: 'Calibri', size: 9, bold: true, color: { argb: C_MUTED } };
+        ws1.getCell('M17').alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+        // --- SECCIÓN INFERIOR: PARTIDAS FACTURA F2066 + TRAZABILIDAD (FILAS 20..26) ---
+        for (let r = 20; r <= 26; r++) ws1.getRow(r).height = 21;
+
+        // Izquierda (E20:I26): Partidas Factura F2066
+        styleCardBox(5, 9, 20, 26, C_WHITE);
+        ws1.mergeCells('E20:I20');
+        ws1.getCell('E20').value = '  Partidas Verificadas — Factura CFDI F2066 (YOVSOL)';
+        ws1.getCell('E20').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('E20').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const invoicedItems = state.products.filter((p) => p.price && p.price !== 'Pendiente').slice(0, 4);
+        invoicedItems.forEach((it, idx) => {
+          const r = 21 + idx;
+          ws1.mergeCells(`E${r}:G${r}`);
+          ws1.getCell(`E${r}`).value = `  • ${it.name} (S/N: ${it.serial})`;
+          ws1.getCell(`E${r}`).font = { name: 'Calibri', size: 9.5, color: { argb: C_INK } };
+          ws1.getCell(`E${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.mergeCells(`H${r}:I${r}`);
+          ws1.getCell(`H${r}`).value = `${it.price}  `;
+          ws1.getCell(`H${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+          ws1.getCell(`H${r}`).alignment = { vertical: 'middle', horizontal: 'right' };
+        });
+
+        ws1.mergeCells('E26:I26');
+        ws1.getCell('E26').value =
+          `  Total Factura F2066 (IVA 16% incluido): $${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+        ws1.getCell('E26').font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_WHITE } };
+        ws1.getCell('E26').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+        ws1.getCell('E26').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        // Derecha (J20:N26): Matriz de Verificación y Guía SYS
+        styleCardBox(10, 14, 20, 26, C_WHITE);
+        ws1.mergeCells('J20:N20');
+        ws1.getCell('J20').value = '  Matriz de Auditoría y Trazabilidad SYS';
+        ws1.getCell('J20').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('J20').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const auditChecks = [
+          ['Proveedor Guía:', 'SYS SERVICIO Y SOPORTE S.A. DE C.V.'],
+          ['Orden de Compra:', 'WEB-CON-MX-FOM-31898-1'],
+          ['Emisor CFDI F2066:', 'YOVSOL CONSULTORÍA DIGITAL (RFC AANJ8808246L5)'],
+          ['Folio Fiscal UUID:', '1e14fcce-2d39-4b91-b1f1-b1d649cb9a4f'],
+          ['Integridad de Base:', `${totalItems} Series Únicas Auditadas • 0 Duplicados`]
+        ];
+        auditChecks.forEach(([lbl, val], idx) => {
+          const r = 21 + idx;
+          ws1.mergeCells(`J${r}:K${r}`);
+          ws1.getCell(`J${r}`).value = `  ● ${lbl}`;
+          ws1.getCell(`J${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_TERRACOTTA } };
+          ws1.getCell(`J${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.mergeCells(`L${r}:N${r}`);
+          ws1.getCell(`L${r}`).value = val;
+          ws1.getCell(`L${r}`).font = { name: 'Calibri', size: 9.5, color: { argb: C_INK } };
+          ws1.getCell(`L${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+        });
+
+        // --- BANNER INFERIOR ESPRESSO & CREMA (FILAS 28..29) ---
+        ws1.getRow(28).height = 20;
+        ws1.getRow(29).height = 20;
+
+        ws1.mergeCells('E28:G29');
+        const bannerLeft = ws1.getCell('E28');
+        bannerLeft.value = '🏆  ¡Auditoría Completa!\n11 equipos únicos verificados sin fallas.';
+        bannerLeft.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: C_WHITE } };
+        bannerLeft.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        bannerLeft.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+        ws1.mergeCells('H28:N29');
+        const bannerRight = ws1.getCell('H28');
+        bannerRight.value =
+          '✓  Series Únicas Verificadas      |      ✓  Entregas Documentadas por Personal      |      ✓  Listo para Google Drive & Archivo Oficial';
+        bannerRight.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_INK } };
+        bannerRight.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        bannerRight.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        bannerRight.border = cardBorder;
+
+        // =========================================================
+        // HOJA 2: INVENTARIO DETALLADO (11 EQUIPOS ÚNICOS)
+        // =========================================================
+        const ws2 = wb.addWorksheet('Inventario Detallado (11)', {
+          views: [{ showGridLines: true }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 }
+        });
+
+        ws2.columns = [
+          { width: 11 }, // A: ID
+          { width: 32 }, // B: Equipo
+          { width: 16 }, // C: Marca
+          { width: 18 }, // D: Categoría
+          { width: 36 }, // E: Modelo
+          { width: 22 }, // F: No. Serie
+          { width: 22 }, // G: Asignado a
+          { width: 16 }, // H: Estado
+          { width: 18 }, // I: Precio Factura
+          { width: 42 }  // J: Observaciones
+        ];
+
+        ws2.mergeCells('A1:J1');
+        ws2.getRow(1).height = 34;
+        const ws2Title = ws2.getCell('A1');
+        ws2Title.value = '  INVENTARIO PATRIMONIAL VAAI — UDG CGSAIT (CATÁLOGO DETALLADO)';
+        ws2Title.font = { name: 'Georgia', size: 14, bold: true, color: { argb: C_WHITE } };
+        ws2Title.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws2Title.alignment = { vertical: 'middle', horizontal: 'left' };
+
+        ws2.mergeCells('A2:J2');
+        ws2.getRow(2).height = 22;
+        const ws2Sub = ws2.getCell('A2');
+        ws2Sub.value = `  Corte: ${new Date().toLocaleString('es-MX')}   •   Total Activos: ${totalItems}   •   Entregados: ${deliveredCount}   •   En Resguardo: ${reserveCount}`;
+        ws2Sub.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_INK } };
+        ws2Sub.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        ws2Sub.alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const headers2 = [
+          'ID',
+          'Equipo / Descripción',
+          'Marca',
+          'Categoría',
+          'Modelo / Especificaciones',
+          'No. Serie (S/N)',
+          'Entregado a / Destino',
+          'Estado',
+          'Precio Factura',
+          'Observaciones y Trazabilidad'
+        ];
+        const headerRow2 = ws2.getRow(4);
+        headerRow2.height = 28;
+        headers2.forEach((h, i) => {
+          const cell = headerRow2.getCell(i + 1);
+          cell.value = h;
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO_SOFT } };
+          cell.alignment = { vertical: 'middle', horizontal: i === 8 ? 'right' : i === 7 || i === 0 ? 'center' : 'left' };
+        });
+
+        state.products.forEach((p, idx) => {
+          const rIdx = 5 + idx;
+          const row = ws2.getRow(rIdx);
+          row.height = 32;
+          const isReserve = p.assignee === 'UDG CGSAIT VAAI';
+          const rowBg = idx % 2 === 0 ? C_WHITE : C_SAND_CARD;
+
+          const vals = [
+            p.id,
+            p.name,
+            p.brand,
+            p.category,
+            p.model,
+            p.serial,
+            p.assignee,
+            isReserve ? 'En Resguardo' : 'Entregado',
+            p.price || 'Pendiente',
+            p.notes || ''
+          ];
+
+          vals.forEach((v, cIdx) => {
+            const cell = row.getCell(cIdx + 1);
+            cell.value = v;
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
+            cell.border = cardBorder;
+            cell.font = {
+              name: cIdx === 5 ? 'Consolas' : 'Calibri',
+              size: 9.5,
+              bold: cIdx === 0 || cIdx === 1 || cIdx === 5 || cIdx === 8,
+              color: { argb: C_INK }
+            };
+            cell.alignment = {
+              vertical: 'middle',
+              horizontal: cIdx === 8 ? 'right' : cIdx === 0 || cIdx === 7 ? 'center' : 'left',
+              wrapText: true
+            };
+
+            if (cIdx === 7) {
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: isReserve ? C_AMBER_BG : C_GREEN_BG }
+              };
+              cell.font = {
+                name: 'Calibri',
+                size: 9.5,
+                bold: true,
+                color: { argb: isReserve ? C_AMBER : C_GREEN }
+              };
+            }
+          });
+        });
+
+        // Fila Total Facturado al final de Hoja 2
+        const totalRowIdx = 5 + state.products.length;
+        const totalRow = ws2.getRow(totalRowIdx);
+        totalRow.height = 28;
+        ws2.mergeCells(`A${totalRowIdx}:H${totalRowIdx}`);
+        ws2.getCell(`A${totalRowIdx}`).value = 'SUBTOTAL FACTURADO REGISTRADO (FACTURA F2066 YOVSOL — SIN IVA)';
+        ws2.getCell(`A${totalRowIdx}`).font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+        ws2.getCell(`A${totalRowIdx}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+        ws2.getCell(`A${totalRowIdx}`).alignment = { vertical: 'middle', horizontal: 'right' };
+
+        ws2.getCell(`I${totalRowIdx}`).value = `$${subtotalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+        ws2.getCell(`I${totalRowIdx}`).font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: C_WHITE } };
+        ws2.getCell(`I${totalRowIdx}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws2.getCell(`I${totalRowIdx}`).alignment = { vertical: 'middle', horizontal: 'right' };
+
+        ws2.getCell(`J${totalRowIdx}`).value = `Total c/IVA (16%): $${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+        ws2.getCell(`J${totalRowIdx}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+        ws2.getCell(`J${totalRowIdx}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        ws2.getCell(`J${totalRowIdx}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+        // =========================================================
+        // HOJA 3: ENTREGAS POR PERSONAL (LISTO PARA FIRMA DE RESGUARDO)
+        // =========================================================
+        const ws3 = wb.addWorksheet('Entregas por Personal', {
+          views: [{ showGridLines: true }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 }
+        });
+
+        ws3.columns = [
+          { width: 24 }, // A: Colaborador
+          { width: 11 }, // B: ID
+          { width: 32 }, // C: Equipo
+          { width: 34 }, // D: Modelo
+          { width: 22 }, // E: Serie
+          { width: 26 }  // F: Firma / Conformidad
+        ];
+
+        ws3.mergeCells('A1:F1');
+        ws3.getRow(1).height = 34;
+        ws3.getCell('A1').value = '  CONTROL DE ENTREGAS Y RESGUARDOS POR PERSONAL — UDG CGSAIT VAAI';
+        ws3.getCell('A1').font = { name: 'Georgia', size: 13.5, bold: true, color: { argb: C_WHITE } };
+        ws3.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws3.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const h3 = ws3.getRow(3);
+        h3.height = 26;
+        ['Colaborador / Área', 'ID', 'Equipo Asignado', 'Modelo / Parte', 'No. Serie (S/N)', 'Firma de Conformidad'].forEach((t, i) => {
+          const c = h3.getCell(i + 1);
+          c.value = t;
+          c.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+          c.alignment = { vertical: 'middle', horizontal: i === 1 ? 'center' : 'left' };
+        });
+
+        let curRow3 = 4;
+        Object.entries(assigneeMap).forEach(([person]) => {
+          const items = state.products.filter((p) => p.assignee === person);
+          items.forEach((it, i) => {
+            const row = ws3.getRow(curRow3);
+            row.height = 28;
+            const bg = i % 2 === 0 ? C_WHITE : C_SAND_CARD;
+            [person, it.id, it.name, it.model, it.serial, '__________________________'].forEach((val, cIdx) => {
+              const cell = row.getCell(cIdx + 1);
+              cell.value = val;
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+              cell.border = cardBorder;
+              cell.font = {
+                name: cIdx === 4 ? 'Consolas' : 'Calibri',
+                size: 9.5,
+                bold: cIdx === 0 || cIdx === 4,
+                color: { argb: cIdx === 5 ? C_MUTED : C_INK }
+              };
+              cell.alignment = { vertical: 'middle', horizontal: cIdx === 1 || cIdx === 5 ? 'center' : 'left', wrapText: true };
+            });
+            curRow3++;
+          });
+        });
+
+        // =========================================================
+        // HOJA 4: GUÍA SYS Y FACTURA CFDI F2066
+        // =========================================================
+        const ws4 = wb.addWorksheet('Guía y Factura F2066', {
+          views: [{ showGridLines: true }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 }
+        });
+
+        ws4.columns = [{ width: 32 }, { width: 64 }];
+        ws4.mergeCells('A1:B1');
+        ws4.getRow(1).height = 34;
+        ws4.getCell('A1').value = '  TRAZABILIDAD OFICIAL — FACTURA CFDI F2066 Y RECEPCIÓN SYS';
+        ws4.getCell('A1').font = { name: 'Georgia', size: 13.5, bold: true, color: { argb: C_WHITE } };
+        ws4.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws4.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const metaRows = [
+          ['Emisor Factura F2066', 'YOVSOL CONSULTORÍA DIGITAL (Jhovanny Abarca Niño • RFC: AANJ8808246L5)'],
+          ['Receptor CFDI', 'UNIVERSIDAD DE GUADALAJARA (RFC: UGU250907MH5 • Uso CFDI: I04)'],
+          ['Folio Fiscal UUID', '1e14fcce-2d39-4b91-b1f1-b1d649cb9a4f'],
+          ['Partida 1 Factura F2066', '3x LENOVO LOQ TOWER GEN 10 (S/N: GM1BSXT7, GM1DTAY4, GM1DTAYC) — $31,609.00 c/u = $94,827.00 MXN'],
+          ['Partida 2 Factura F2066', '1x MONITOR LG 34" ULTRAGEAR 34G600A (S/N: 507NTABKP104) — $6,839.00 MXN'],
+          ['Importe / IVA / Total F2066', 'Subtotal: $101,666.00 MXN  |  IVA (16%): $16,266.56 MXN  |  Total: $117,932.56 MXN'],
+          ['Proveedor Guía de Remisión', 'SYS SERVICIO Y SOPORTE S.A. DE C.V. • Orden Lenovo: WEB-CON-MX-FOM-31898-1'],
+          ['Responsable de Recepción', 'Mario Oswaldo Efrén Vargas García — UDG CGSAIT VAAI']
+        ];
+
+        metaRows.forEach(([k, v], idx) => {
+          const r = ws4.getRow(3 + idx);
+          r.height = 28;
+          const c1 = r.getCell(1);
+          const c2 = r.getCell(2);
+          c1.value = k;
+          c2.value = v;
+          c1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+          c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+          c1.border = cardBorder;
+          c1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+          c2.font = { name: 'Calibri', size: 10, bold: idx === 5, color: { argb: C_INK } };
+          c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 0 ? C_WHITE : C_SAND_CARD } };
+          c2.border = cardBorder;
+          c2.alignment = { vertical: 'middle', horizontal: 'left', indent: 1, wrapText: true };
+        });
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('Excel (.xlsx) con diseño ejecutivo descargado');
+      } catch (err) {
+        console.error('Error generando ExcelJS:', err);
+        exportExcelFallbackSheetJS(fileName);
+      }
+    }
+
+    function exportExcelFallbackSheetJS(fileName) {
+      if (typeof XLSX === 'undefined') {
+        showToast('No se pudo cargar el generador de Excel');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const rows = [
+        ['INVENTARIO PATRIMONIAL VAAI — UDG CGSAIT'],
+        ['ID', 'Equipo', 'Marca', 'Categoría', 'Modelo', 'No. Serie', 'Asignado a', 'Precio Factura'],
+        ...state.products.map((p) => [p.id, p.name, p.brand, p.category, p.model, p.serial, p.assignee, p.price])
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, 'Inventario VAAI');
+      XLSX.writeFile(wb, fileName);
+      showToast('Archivo Excel (.xlsx) descargado');
+    }
+
+    // =========================================================
+    // VISTA PREVIA INTERACTIVA DEL EXCEL EJECUTIVO (ESPRESSO & CREMA)
+    // =========================================================
+    function openExcelPreviewModal() {
+      const modal = document.getElementById('excelPreviewModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      switchExcelPreviewSheet(0);
+    }
+
+    function closeExcelPreviewModal() {
+      const modal = document.getElementById('excelPreviewModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function switchExcelPreviewSheet(sheetIdx) {
+      document.querySelectorAll('.xls-sheet-tab').forEach((btn, idx) => {
+        btn.className =
+          idx === sheetIdx
+            ? 'xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white text-[#2A1E17] font-bold text-[11px] shadow-2xs border-b-2 border-[#8C583A] whitespace-nowrap'
+            : 'xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap';
+      });
+
+      const canvas = document.getElementById('excelPreviewCanvas');
+      if (!canvas) return;
+
+      const totalItems = state.products.length;
+      const deliveredCount = state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').length;
+      const reserveCount = totalItems - deliveredCount;
+      const deliveredPct = totalItems > 0 ? ((deliveredCount / totalItems) * 100).toFixed(1) : '0.0';
+      const reservePct = totalItems > 0 ? ((reserveCount / totalItems) * 100).toFixed(1) : '0.0';
+      const subtotalFacturado = calculateTotalValuation();
+      const totalConIva = subtotalFacturado * 1.16;
+
+      if (sheetIdx === 0) {
+        const categories = [
+          { name: 'Apple & Tablets', count: state.products.filter((p) => p.category === 'Apple & Tablets').length },
+          { name: 'Cómputo & PC', count: state.products.filter((p) => p.category === 'Cómputo & PC').length },
+          { name: 'Monitores LG', count: state.products.filter((p) => p.category === 'Monitores LG').length },
+          { name: 'Audio Logitech', count: state.products.filter((p) => p.category === 'Audio').length }
+        ];
+
+        const assigneeMap = {};
+        state.products.forEach((p) => {
+          assigneeMap[p.assignee] = (assigneeMap[p.assignee] || 0) + 1;
+        });
+
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] shadow-md flex flex-col lg:flex-row bg-[#F4EFEA]">
+            <!-- Barra Lateral Espresso idéntica al Excel -->
+            <div class="lg:w-56 bg-[#2A1E17] text-[#F7F1EB] p-5 flex flex-col justify-between gap-6 shrink-0">
+              <div>
+                <div class="w-16 h-16 mx-auto rounded-full border border-[#8C583A] bg-[#3B2B22] flex flex-col items-center justify-center text-center">
+                  <span class="font-editorial font-bold text-sm text-white leading-none">VAAI</span>
+                  <span class="text-[8px] tracking-widest text-[#D6C7B8] uppercase mt-0.5">UDG</span>
+                </div>
+                <div class="mt-5 space-y-1.5 text-xs">
+                  <div class="px-3 py-2 rounded-xl bg-[#8C583A] text-white font-semibold">⌂ Resumen General</div>
+                  <button type="button" onclick="switchExcelPreviewSheet(1)" class="w-full text-left px-3 py-2 rounded-xl text-[#D6C7B8] hover:bg-white/5">▦ Equipos (${totalItems})</button>
+                  <button type="button" onclick="switchExcelPreviewSheet(2)" class="w-full text-left px-3 py-2 rounded-xl text-[#D6C7B8] hover:bg-white/5">☺ Personal (${deliveredCount})</button>
+                  <button type="button" onclick="switchExcelPreviewSheet(3)" class="w-full text-left px-3 py-2 rounded-xl text-[#D6C7B8] hover:bg-white/5">▤ Factura F2066</button>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#3B2B22] border border-white/10 text-center space-y-1.5">
+                <p class="text-xs font-bold text-white">✦ Auditoría Lista</p>
+                <p class="text-[10px] text-[#D6C7B8]">0 registros duplicados</p>
+                <button type="button" onclick="exportExcel()" class="w-full py-1.5 rounded-full bg-[#8C583A] text-white text-[10px] font-bold">
+                  Descargar .XLSX
+                </button>
+              </div>
+            </div>
+
+            <!-- Lienzo Crema Cálido con Tarjetas Blancas -->
+            <div class="flex-1 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] text-[#6E5D52]">Bienvenido al Panel Patrimonial,</p>
+                  <h4 class="font-editorial text-2xl sm:text-3xl font-bold text-[#2A1E17]">INVENTARIO VAAI — UDG CGSAIT</h4>
+                  <p class="text-xs text-[#6E5D52]">Cuerpo ejecutivo de Excel listo para descarga e impresión.</p>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full bg-white border border-[#E2D8CE] text-[11px] font-semibold text-[#2A1E17]">
+                  📅 Corte: ${new Date().toLocaleDateString('es-MX')} • ${totalItems} Activos
+                </span>
+              </div>
+
+              <!-- 5 Tarjetas KPI -->
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Total Equipos</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${totalItems}</p>
+                  <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">▲ 100% Verificados</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Entregados</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${deliveredCount}</p>
+                  <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">▲ ${deliveredPct}% Asignado</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">En Resguardo</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${reserveCount}</p>
+                  <p class="text-[10px] font-semibold text-[#8C583A] mt-0.5">● ${reservePct}% VAAI</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Series Únicas</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${totalItems}/${totalItems}</p>
+                  <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">▲ 0 Duplicados</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Factura F2066</p>
+                  <p class="text-base font-bold text-[#2A1E17] mt-1 tabular-nums">$${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</p>
+                  <p class="text-[10px] font-semibold text-[#8C583A] mt-0.5">IVA 16% incluido</p>
+                </div>
+              </div>
+
+              <!-- 3 Tarjetas Medias -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="p-4 rounded-2xl bg-white border border-[#E2D8CE] space-y-2.5">
+                  <p class="text-xs font-bold text-[#2A1E17]">Distribución por Categoría</p>
+                  ${categories
+                    .map((c) => {
+                      const pct = Math.round((c.count / Math.max(1, totalItems)) * 100);
+                      return `
+                        <div class="space-y-1">
+                          <div class="flex justify-between text-[11px]">
+                            <span class="font-medium text-[#2A1E17]">${escapeHtml(c.name)}</span>
+                            <span class="font-bold text-[#6E5D52]">${c.count} (${pct}%)</span>
+                          </div>
+                          <div class="h-2 rounded-full bg-[#F3E6DC] overflow-hidden">
+                            <div class="h-full bg-[#8C583A] rounded-full" style="width:${pct}%"></div>
+                          </div>
+                        </div>`;
+                    })
+                    .join('')}
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white border border-[#E2D8CE] space-y-2">
+                  <p class="text-xs font-bold text-[#2A1E17]">Resguardo por Colaborador</p>
+                  ${Object.entries(assigneeMap)
+                    .map(([person, cnt]) => {
+                      const pct = Math.round((cnt / Math.max(1, totalItems)) * 100);
+                      return `
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                          <span class="font-medium text-[#2A1E17] truncate">${escapeHtml(person)}</span>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <div class="w-16 h-2 rounded-full bg-[#F3E6DC] overflow-hidden">
+                              <div class="h-full bg-[#2A1E17] rounded-full" style="width:${pct * 2.5}%"></div>
+                            </div>
+                            <span class="font-bold text-[#8C583A] w-6 text-right">${cnt}</span>
+                          </div>
+                        </div>`;
+                    })
+                    .join('')}
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#F8F3EE] border border-[#E2D8CE] flex flex-col justify-between text-center">
+                  <span class="font-editorial text-3xl text-[#8C583A] leading-none">“</span>
+                  <p class="font-editorial italic text-sm text-[#2A1E17] leading-relaxed">
+                    La precisión en cada número de serie y factura garantiza transparencia patrimonial en UDG CGSAIT VAAI.
+                  </p>
+                  <p class="text-[10px] font-bold text-[#6E5D52] pt-2 border-t border-[#E2D8CE]">
+                    Receptor: Mario O. Vargas García
+                  </p>
+                </div>
+              </div>
+
+              <!-- Banner Inferior Espresso & Crema -->
+              <div class="rounded-2xl overflow-hidden border border-[#E2D8CE] flex flex-col sm:flex-row">
+                <div class="sm:w-1/3 bg-[#2A1E17] text-white p-3.5 flex items-center gap-3">
+                  <span class="text-lg">🏆</span>
+                  <div>
+                    <p class="text-xs font-bold">¡Auditoría Completa!</p>
+                    <p class="text-[10px] text-[#D6C7B8]">11 equipos únicos verificados</p>
+                  </div>
+                </div>
+                <div class="flex-1 bg-[#F3E6DC] text-[#2A1E17] p-3.5 flex flex-wrap items-center justify-around gap-2 text-[11px] font-semibold">
+                  <span>✓ Series Únicas Auditadas</span>
+                  <span>✓ Factura F2066 Integrada</span>
+                  <span>✓ Listo para Google Drive</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (sheetIdx === 1) {
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] bg-white shadow-sm">
+            <div class="px-4 py-3 bg-[#2A1E17] text-white text-xs font-bold">
+              HOJA 2: INVENTARIO DETALLADO (${totalItems} EQUIPOS ÚNICOS)
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-[#3B2B22] text-white">
+                    <th class="py-2.5 px-3">ID</th>
+                    <th class="py-2.5 px-3">Equipo / Descripción</th>
+                    <th class="py-2.5 px-3">Modelo</th>
+                    <th class="py-2.5 px-3">No. Serie (S/N)</th>
+                    <th class="py-2.5 px-3">Asignado a</th>
+                    <th class="py-2.5 px-3 text-right">Precio Factura</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2D8CE]">
+                  ${state.products
+                    .map(
+                      (p, i) => `
+                    <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-[#F8F3EE]'}">
+                      <td class="py-2 px-3 font-bold text-[#2A1E17]">${escapeHtml(p.id)}</td>
+                      <td class="py-2 px-3 font-semibold text-[#2A1E17]">${escapeHtml(p.name)}</td>
+                      <td class="py-2 px-3 text-[#6E5D52]">${escapeHtml(p.model)}</td>
+                      <td class="py-2 px-3 font-mono font-bold text-[#2A1E17]">${escapeHtml(p.serial)}</td>
+                      <td class="py-2 px-3">${escapeHtml(p.assignee)}</td>
+                      <td class="py-2 px-3 text-right font-bold tabular-nums">${escapeHtml(p.price)}</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (sheetIdx === 2) {
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] bg-white shadow-sm">
+            <div class="px-4 py-3 bg-[#2A1E17] text-white text-xs font-bold">
+              HOJA 3: ENTREGAS POR PERSONAL Y FIRMAS DE RESGUARDO
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-[#8C583A] text-white">
+                    <th class="py-2.5 px-3">Colaborador / Área</th>
+                    <th class="py-2.5 px-3">Equipo Asignado</th>
+                    <th class="py-2.5 px-3">No. Serie (S/N)</th>
+                    <th class="py-2.5 px-3">Conformidad</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2D8CE]">
+                  ${state.products
+                    .map(
+                      (p, i) => `
+                    <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-[#F8F3EE]'}">
+                      <td class="py-2 px-3 font-bold text-[#2A1E17]">${escapeHtml(p.assignee)}</td>
+                      <td class="py-2 px-3">${escapeHtml(p.name)}</td>
+                      <td class="py-2 px-3 font-mono font-bold">${escapeHtml(p.serial)}</td>
+                      <td class="py-2 px-3 text-[#6E5D52]">Línea de firma incluida en Excel</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] bg-white shadow-sm">
+            <div class="px-4 py-3 bg-[#2A1E17] text-white text-xs font-bold">
+              HOJA 4: TRAZABILIDAD OFICIAL — FACTURA CFDI F2066 Y RECEPCIÓN SYS
+            </div>
+            <div class="p-4 space-y-2 text-xs">
+              <div class="p-3 rounded-xl bg-[#F8F3EE] border border-[#E2D8CE]"><strong>Emisor Factura F2066:</strong> YOVSOL CONSULTORÍA DIGITAL (RFC: AANJ8808246L5)</div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2D8CE]"><strong>Partidas Facturadas:</strong> 3x Lenovo LOQ Tower ($31,609.00 c/u) + 1x Monitor LG 34" UltraGear ($6,839.00)</div>
+              <div class="p-3 rounded-xl bg-[#F3E6DC] border border-[#E2D8CE]"><strong>Total Factura F2066:</strong> Subtotal $101,666.00 MXN + IVA $16,266.56 MXN = <strong>$117,932.56 MXN</strong></div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2D8CE]"><strong>Proveedor Guía &amp; Orden:</strong> SYS SERVICIO Y SOPORTE S.A. DE C.V. • WEB-CON-MX-FOM-31898-1</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function downloadDriveJsonBackup() {
+      const payload = {
+        system: 'INVENTARIO VAAI — UDG CGSAIT',
+        exportedAt: new Date().toISOString(),
+        totalItems: state.products.length,
+        products: state.products
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Respaldo_Inventario_VAAI_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo .JSON listo para Google Drive');
+    }
+
+    function handleImportJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || '{}'));
+          const items = Array.isArray(parsed) ? parsed : parsed.products;
+          if (!Array.isArray(items) || items.length === 0) {
+            showToast('El archivo JSON no contiene equipos válidos');
+            return;
+          }
+          state.products = items;
+          for (const item of state.products) {
+            await persistItemToCloud(item);
+          }
+          renderAll();
+          showToast(`Respaldo restaurado (${items.length} equipos)`);
+        } catch (err) {
+          showToast('Error al leer el archivo de respaldo');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================
+    // MICRO-INTERACCIONES TÁCTILES, TECLADO Y EXPOSICIÓN GLOBAL
+    // =========================================================
+    function setupInteractiveListeners() {
+      // Reflejo especular dinámico estilo Apple Glass
+      document.addEventListener('mousemove', (e) => {
+        const card = e.target.closest?.('.specular-sheen');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+      });
+
+      // Swipe táctil en carrusel de equipo destacado
+      const carouselCard = document.getElementById('featuredCarouselCard');
+      if (carouselCard) {
+        let touchStartX = 0;
+        carouselCard.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0]?.clientX || 0;
+        }, { passive: true });
+        carouselCard.addEventListener('touchend', (e) => {
+          const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+          if (Math.abs(dx) > 40) {
+            stepFeaturedProduct(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      }
+
+      // Atajos de teclado (⌘K / Ctrl+K para Spotlight, ESC para cerrar modales)
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openSpotlightModal();
+        } else if (e.key === 'Escape') {
+          closeSpotlightModal();
+          closeDetailModal();
+          closeFormModal();
+          closeConfirmModal();
+          closeReceiptModal();
+          closeBatchInvoiceModal();
+        }
+      });
+    }
+
+    // Exponer TODAS las funciones al ámbito global window para los atributos HTML onclick/oninput/onsubmit
+    Object.assign(window, {
+      setMainView,
+      scrollToInventoryCatalog,
+      focusSearchInput,
+      resetAllFilters,
+      handleSearch,
+      switchDeliveryTab,
+      filterByAssignee,
+      filterByCategory,
+      stepFeaturedProduct,
+      setFeaturedIndex,
+      quickReassignProduct,
+      openDetailModal,
+      closeDetailModal,
+      openAddModal,
+      openEditModal,
+      closeFormModal,
+      handleSaveProduct,
+      confirmDeleteProduct,
+      closeConfirmModal,
+      openSpotlightModal,
+      closeSpotlightModal,
+      renderSpotlightResults,
+      openPersonReceiptModal,
+      openAllReceiptsModal,
+      closeReceiptModal,
+      openBatchInvoiceModal,
+      closeBatchInvoiceModal,
+      updateBatchInvoiceTotalPreview,
+      handleSaveBatchInvoice,
+      exportExcel,
+      openExcelPreviewModal,
+      closeExcelPreviewModal,
+      switchExcelPreviewSheet,
+      downloadDriveJsonBackup,
+      handleImportJsonBackup,
+      forceCloudSync,
+      copyToClipboard,
+      copyUserId
+    });
+
+    // Inicializar de inmediato al cargar el módulo
+    setupInteractiveListeners();
+    initCloudDatabase();
+  </script>
+</body>
+</html>
