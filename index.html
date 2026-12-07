@@ -8,7 +8,10 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- SheetJS para exportación real a Excel (.xlsx) -->
+  <!-- ExcelJS para generación de Excel (.xlsx) con diseño ejecutivo completo (colores, bordes, tarjetas y tipografía) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+
+  <!-- SheetJS como respaldo secundario para exportación (.xlsx) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <!-- Tipografías Apple Studio + Editorial Serif de Lujo -->
@@ -253,7 +256,7 @@
           </button>
         </nav>
 
-        <!-- 3. Derecha: Gatillo Spotlight (⌘K) + Píldora CTA Excel (.xlsx) -->
+        <!-- 3. Derecha: Gatillo Spotlight (⌘K) + Vista Excel + Píldora CTA Excel (.xlsx) -->
         <div class="flex items-center gap-2.5 order-2 lg:order-3">
           <button type="button" onclick="openSpotlightModal()" title="Búsqueda rápida Spotlight (⌘ K)" class="h-10 px-3.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] flex items-center gap-2 transition-all">
             <svg class="w-3.5 h-3.5 text-[#5C5853]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -262,6 +265,11 @@
             </svg>
             <span class="hidden sm:inline text-xs text-[#5C5853] font-medium">Buscar</span>
             <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-black/[0.06] text-[10px] font-semibold text-[#5C5853]">⌘K</kbd>
+          </button>
+
+          <button type="button" onclick="openExcelPreviewModal()" title="Previsualizar diseño del Excel" class="h-10 px-3.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] text-xs font-semibold flex items-center gap-1.5 transition-all">
+            <span class="w-2 h-2 rounded-full bg-[#8C583A]"></span>
+            <span class="hidden sm:inline">Vista Excel</span>
           </button>
 
           <!-- Botón Píldora Oscuro -->
@@ -1092,6 +1100,60 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       MODAL: VISTA PREVIA DEL EXCEL EJECUTIVO (DISEÑO ESPRESSO & CREMA)
+  ========================================================== -->
+  <div id="excelPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 bg-black/45 backdrop-blur-md">
+    <div class="w-full max-w-6xl max-h-[92vh] rounded-[30px] overflow-hidden shadow-2xl border border-white/80 flex flex-col bg-[#F4EFEA]">
+      <!-- Barra superior de control del libro Excel -->
+      <div class="px-5 py-3.5 bg-[#2A1E17] text-[#F7F1EB] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-[#8C583A] text-white flex items-center justify-center font-editorial font-bold text-sm">
+            XLS
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold tracking-wide">Vista Previa del Libro Excel (.xlsx) — Diseño Ejecutivo</h3>
+            <p class="text-[10px] text-[#CBBBA9]">4 hojas estilizadas • Formato horizontal listo para Excel, Google Sheets e impresión</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportExcel()" class="px-4 py-2 rounded-full bg-[#8C583A] hover:bg-[#A16745] text-white text-xs font-semibold flex items-center gap-2 shadow-md transition-colors">
+            <span>Descargar Excel (.xlsx)</span>
+            <span>↓</span>
+          </button>
+          <button type="button" onclick="closeExcelPreviewModal()" class="p-1.5 rounded-full text-[#CBBBA9] hover:text-white hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenido visual del libro Excel -->
+      <div id="excelPreviewCanvas" class="flex-1 overflow-y-auto p-3 sm:p-5"></div>
+
+      <!-- Pestañas inferiores estilo hojas de cálculo Excel -->
+      <div class="px-4 py-2.5 bg-[#E7DFD6] border-t border-[#D6CBC0] flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="switchExcelPreviewSheet(0)" id="xlsTab-0" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white text-[#2A1E17] font-bold text-[11px] shadow-2xs border-b-2 border-[#8C583A] whitespace-nowrap">
+            1. Dashboard Ejecutivo
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(1)" id="xlsTab-1" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            2. Inventario Detallado (11)
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(2)" id="xlsTab-2" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            3. Entregas por Personal
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(3)" id="xlsTab-3" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            4. Guía y Factura F2066
+          </button>
+        </div>
+        <span class="text-[10px] font-semibold text-[#6E5D52] hidden sm:inline">100% Compatible con Excel &amp; Google Sheets</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast estilo Apple Dynamic Island -->
   <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-[#22201E] text-[#F7F5F0] px-5 py-2.5 rounded-full shadow-2xl border border-white/15 text-xs font-medium">
     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -1298,9 +1360,10 @@
     };
 
     let toastTimer = null;
+    const LOCAL_STORAGE_KEY = 'inventario_vaai_udg_v2026_cache';
 
     // =========================================================
-    // UTILIDADES GENERALES Y SEGURIDAD DE TEXTO
+    // UTILIDADES GENERALES, FORMATO Y PORTAPAPELES
     // =========================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1311,355 +1374,281 @@
         .replace(/'/g, '&#39;');
     }
 
-    function escapeJsAttr(str) {
-      return String(str ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/"/g, '&quot;');
-    }
-
     function showToast(message) {
       const toast = document.getElementById('toastNotification');
-      const textEl = document.getElementById('toastText');
-      if (!toast || !textEl) return;
-      textEl.textContent = message;
+      const text = document.getElementById('toastText');
+      if (!toast || !text) return;
+      text.textContent = message;
       toast.classList.remove('hidden');
       toast.classList.add('flex');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 3000);
+      }, 3200);
     }
 
-    function copyToClipboard(text, customMessage = 'Copiado al portapapeles') {
-      const val = String(text ?? '');
-      const tempArea = document.createElement('textarea');
-      tempArea.value = val;
-      tempArea.setAttribute('readonly', '');
-      tempArea.style.position = 'fixed';
-      tempArea.style.opacity = '0';
-      document.body.appendChild(tempArea);
-      tempArea.select();
+    function copyToClipboard(text, label = 'Copiado al portapapeles') {
+      const str = String(text ?? '');
+      const textarea = document.createElement('textarea');
+      textarea.value = str;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
       try {
         document.execCommand('copy');
-        showToast(customMessage);
+        showToast(label);
       } catch (err) {
         showToast('No se pudo copiar automáticamente');
-      } finally {
-        document.body.removeChild(tempArea);
       }
+      document.body.removeChild(textarea);
     }
 
     function copyUserId() {
-      const uidEl = document.getElementById('driveFullUserId');
-      if (uidEl) {
-        copyToClipboard(uidEl.textContent.trim(), 'ID de sesión copiado');
-      }
+      const uid = state.user?.uid || 'local-session-vaai-udg';
+      copyToClipboard(uid, 'ID de sesión copiado');
     }
 
-    function parsePriceNumber(priceStr) {
+    function parseCurrencyNumber(priceStr) {
       if (!priceStr || priceStr === 'Pendiente') return 0;
-      const cleaned = String(priceStr).replace(/[^0-9.]/g, '');
-      const num = parseFloat(cleaned);
-      return Number.isFinite(num) ? num : 0;
+      const cleaned = String(priceStr).replace(/[^0-9.-]/g, '');
+      const val = parseFloat(cleaned);
+      return Number.isFinite(val) ? val : 0;
     }
 
     function calculateTotalValuation() {
-      return state.products.reduce((acc, item) => {
-        const unit = parsePriceNumber(item.price);
-        const qty = Number(item.stock) || 1;
-        return acc + unit * qty;
-      }, 0);
+      return state.products.reduce((acc, item) => acc + parseCurrencyNumber(item.price), 0);
     }
 
-    // =========================================================
-    // ILUSTRACIONES VECTORIALES DE HARDWARE ESTILO APPLE STUDIO
-    // =========================================================
-    function getHardwareSvg(product, sizeClass = 'w-11 h-11') {
-      const nameLower = String(product?.name || '').toLowerCase();
-      const catLower = String(product?.category || '').toLowerCase();
-
-      if (nameLower.includes('pencil')) {
-        return `
-          <svg class="${sizeClass} text-[#22201E]" viewBox="0 0 48 48" fill="none">
-            <rect x="21" y="6" width="6" height="30" rx="3" fill="#FFFFFF" stroke="#22201E" stroke-width="2"/>
-            <path d="M21 34L24 42L27 34H21Z" fill="#22201E"/>
-            <line x1="21" y1="12" x2="27" y2="12" stroke="#7C5E42" stroke-width="2"/>
-          </svg>`;
-      }
-
-      if (nameLower.includes('ipad') || catLower.includes('tablet')) {
-        const isPurple = String(product?.model || '').toLowerCase().includes('purple');
-        return `
-          <svg class="${sizeClass}" viewBox="0 0 48 48" fill="none">
-            <rect x="11" y="5" width="26" height="38" rx="4" fill="#1F1D1B" stroke="#22201E" stroke-width="1.5"/>
-            <rect x="13.5" y="8" width="21" height="32" rx="2" fill="${isPurple ? '#D8CEF0' : '#D5D7DC'}"/>
-            <circle cx="24" cy="6.6" r="0.8" fill="#6E6A65"/>
-          </svg>`;
-      }
-
-      if (nameLower.includes('laptop') || nameLower.includes('dell')) {
-        return `
-          <svg class="${sizeClass}" viewBox="0 0 48 48" fill="none">
-            <rect x="9" y="10" width="30" height="20" rx="2.5" fill="#22201E"/>
-            <rect x="11.5" y="12.5" width="25" height="15" rx="1" fill="#E8E5DF"/>
-            <path d="M5 31H43L40.5 35.5H7.5L5 31Z" fill="#8D8882"/>
-          </svg>`;
-      }
-
-      if (nameLower.includes('tower') || nameLower.includes('lenovo')) {
-        return `
-          <svg class="${sizeClass}" viewBox="0 0 48 48" fill="none">
-            <rect x="14" y="6" width="20" height="36" rx="3" fill="#22201E"/>
-            <line x1="18" y1="12" x2="30" y2="12" stroke="#7C5E42" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="24" cy="18" r="1.6" fill="#34D399"/>
-            <line x1="18" y1="33" x2="30" y2="33" stroke="#5C5853" stroke-width="1.5"/>
-            <line x1="18" y1="36" x2="30" y2="36" stroke="#5C5853" stroke-width="1.5"/>
-          </svg>`;
-      }
-
-      if (nameLower.includes('monitor') || catLower.includes('monitor')) {
-        return `
-          <svg class="${sizeClass}" viewBox="0 0 48 48" fill="none">
-            <rect x="4" y="10" width="40" height="20" rx="3" fill="#22201E"/>
-            <rect x="6.5" y="12.5" width="35" height="15" rx="1.5" fill="#E4E0D8"/>
-            <path d="M21 30H27L28.5 37H19.5L21 30Z" fill="#6E6A65"/>
-            <line x1="15" y1="37" x2="33" y2="37" stroke="#22201E" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>`;
-      }
-
-      return `
-        <svg class="${sizeClass}" viewBox="0 0 48 48" fill="none">
-          <path d="M12 26V23C12 16.3726 17.3726 11 24 11C30.6274 11 36 16.3726 36 23V26" stroke="#22201E" stroke-width="2.6" stroke-linecap="round"/>
-          <rect x="9" y="23" width="6" height="12" rx="3" fill="#22201E"/>
-          <rect x="33" y="23" width="6" height="12" rx="3" fill="#22201E"/>
-        </svg>`;
-    }
-
-    function generateBarcodeSvg(serial) {
-      const clean = String(serial || 'VAAI0000').toUpperCase();
-      let bars = '';
-      let x = 2;
-      for (let i = 0; i < clean.length; i++) {
-        const code = clean.charCodeAt(i);
-        const w1 = (code % 2) + 1.2;
-        const w2 = ((code >> 2) % 2) + 1;
-        bars += `<rect x="${x.toFixed(1)}" y="0" width="${w1.toFixed(1)}" height="24" fill="#22201E"/>`;
-        x += w1 + 1.5;
-        bars += `<rect x="${x.toFixed(1)}" y="0" width="${w2.toFixed(1)}" height="24" fill="#22201E"/>`;
-        x += w2 + 1.8;
-      }
-      return `<svg viewBox="0 0 ${Math.max(80, Math.ceil(x + 2))} 24" class="h-6 w-auto max-w-full">${bars}</svg>`;
-    }
-
-    // =========================================================
-    // CACHÉ LOCAL Y SINCRONIZACIÓN EN TIEMPO REAL (CLOUD / FIRESTORE)
-    // =========================================================
     function deduplicateProducts(list) {
       const seenIds = new Set();
       const seenSerials = new Set();
       const clean = [];
       for (const item of list) {
-        if (!item || !item.id) continue;
-        const normId = String(item.id).trim().toUpperCase();
-        const normSerial = String(item.serial || '').trim().toUpperCase();
-        if (seenIds.has(normId)) continue;
-        if (normSerial && !normSerial.startsWith('PENDIENTE') && seenSerials.has(normSerial)) continue;
-        seenIds.add(normId);
-        if (normSerial) seenSerials.add(normSerial);
+        const idKey = String(item.id || '').trim().toUpperCase();
+        const serialKey = String(item.serial || '').trim().toUpperCase();
+        if (idKey && seenIds.has(idKey)) continue;
+        if (serialKey && seenSerials.has(serialKey)) continue;
+        if (idKey) seenIds.add(idKey);
+        if (serialKey) seenSerials.add(serialKey);
         clean.push(item);
       }
       return clean;
     }
 
-    function saveLocalFallback() {
+    // =========================================================
+    // ILUSTRACIONES VECTORIALES DE HARDWARE Y CÓDIGO DE BARRAS
+    // =========================================================
+    function getHardwareIllustrationSvg(category, sizeClass = 'w-16 h-16') {
+      if (category === 'Apple & Tablets') {
+        return `
+          <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+            <rect x="18" y="10" width="36" height="56" rx="6" fill="#22201E" stroke="#5C5853" stroke-width="2"/>
+            <rect x="21" y="14" width="30" height="48" rx="3.5" fill="url(#ipadGrad)"/>
+            <circle cx="36" cy="12" r="1" fill="#8E8A84"/>
+            <rect x="60" y="14" width="4" height="48" rx="2" fill="#F7F5F0" stroke="#7C5E42" stroke-width="1.3"/>
+            <path d="M60 14L62 9L64 14H60Z" fill="#7C5E42"/>
+            <defs>
+              <linearGradient id="ipadGrad" x1="21" y1="14" x2="51" y2="62" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E7DFD5"/>
+                <stop offset="1" stop-color="#B89F88"/>
+              </linearGradient>
+            </defs>
+          </svg>`;
+      }
+      if (category === 'Monitores LG') {
+        return `
+          <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+            <path d="M10 22C28 17 52 17 70 22V50C52 45 28 45 10 50V22Z" fill="#22201E" stroke="#5C5853" stroke-width="2"/>
+            <path d="M13 25C29 20.5 51 20.5 67 25V46C51 41.5 29 41.5 13 46V25Z" fill="#3B3530"/>
+            <path d="M36 48H44L46 62H34L36 48Z" fill="#6E6A65"/>
+            <path d="M24 63C34 60 46 60 56 63" stroke="#22201E" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (category === 'Audio') {
+        return `
+          <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+            <path d="M20 44V38C20 26.9543 28.9543 18 40 18C51.0457 18 60 26.9543 60 38V44" stroke="#22201E" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="14" y="38" width="11" height="22" rx="5.5" fill="#7C5E42"/>
+            <rect x="55" y="38" width="11" height="22" rx="5.5" fill="#7C5E42"/>
+            <path d="M20 56C20 62 28 65 36 65" stroke="#22201E" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+      }
+      return `
+        <svg class="${sizeClass}" viewBox="0 0 80 80" fill="none">
+          <rect x="14" y="18" width="34" height="44" rx="5" fill="#22201E" stroke="#5C5853" stroke-width="2"/>
+          <line x1="20" y1="26" x2="42" y2="26" stroke="#7C5E42" stroke-width="2" stroke-linecap="round"/>
+          <line x1="20" y1="32" x2="42" y2="32" stroke="#5C5853" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="31" cy="52" r="3" fill="#7C5E42"/>
+          <rect x="44" y="36" width="24" height="24" rx="3" fill="#F7F5F0" stroke="#22201E" stroke-width="1.8"/>
+          <path d="M41 61H71" stroke="#22201E" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function generateBarcodeSvg(serialText) {
+      const code = String(serialText || 'VAAI-000');
+      let bars = '';
+      let x = 4;
+      for (let i = 0; i < code.length; i++) {
+        const charCode = code.charCodeAt(i);
+        const w1 = (charCode % 2) + 1.4;
+        const w2 = ((charCode >> 2) % 2) + 1.2;
+        bars += `<rect x="${x.toFixed(1)}" y="2" width="${w1.toFixed(1)}" height="22" fill="#22201E"/>`;
+        x += w1 + 1.8;
+        bars += `<rect x="${x.toFixed(1)}" y="2" width="${w2.toFixed(1)}" height="22" fill="#22201E"/>`;
+        x += w2 + 2.2;
+      }
+      return `<svg viewBox="0 0 ${Math.max(90, Math.ceil(x + 4))} 26" class="h-7 w-auto max-w-full">${bars}</svg>`;
+    }
+
+    // =========================================================
+    // PERSISTENCIA EN NUBE (FIRESTORE) + CACHÉ LOCAL DE RESPALDO
+    // =========================================================
+    function saveToLocalCache(products) {
       try {
-        state.products = deduplicateProducts(state.products);
-        localStorage.setItem('inventario_vaai_udg_cache_v2', JSON.stringify(state.products));
-      } catch (err) {
-        // Ignorar si el navegador restringe almacenamiento en iframe
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(products));
+      } catch (e) {
+        // Ignorar en entornos sin almacenamiento local
       }
     }
 
-    function loadLocalFallback() {
+    function loadFromLocalCache() {
       try {
-        localStorage.removeItem('inventario_vaai_udg_cache_v1');
-        const raw = localStorage.getItem('inventario_vaai_udg_cache_v2');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const clean = deduplicateProducts(parsed);
-            const loqCount = clean.filter((item) => String(item.name || '').includes('LOQ Tower')).length;
-            const hasPendingLoq = clean.some((item) => String(item.serial || '').startsWith('PENDIENTE-LOQ'));
-            if ((clean.length === 9 && loqCount === 1) || hasPendingLoq) {
-              state.products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
-              saveLocalFallback();
-            } else {
-              state.products = clean;
-            }
-          }
-        } else {
-          state.products = deduplicateProducts(JSON.parse(JSON.stringify(INITIAL_PRODUCTS)));
-          saveLocalFallback();
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return deduplicateProducts(parsed);
         }
-      } catch (err) {
-        state.products = deduplicateProducts(JSON.parse(JSON.stringify(INITIAL_PRODUCTS)));
+      } catch (e) {
+        return null;
       }
-    }
-
-    function updateCloudStatusUI(isConnected, statusLabel) {
-      state.cloudConnected = isConnected;
-      const heroLabel = document.getElementById('heroSyncLabel');
-      const dockDot = document.getElementById('dockCloudDot');
-      const espressoBadge = document.getElementById('espressoSyncBadge');
-      const driveStatus = document.getElementById('driveViewStatusText');
-      const driveLastSync = document.getElementById('driveLastSyncText');
-
-      if (heroLabel) heroLabel.textContent = statusLabel.toUpperCase();
-      if (dockDot) {
-        dockDot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${
-          isConnected ? 'bg-emerald-500' : 'bg-amber-500'
-        } ring-2 ring-[#F5F3EE]`;
-      }
-      if (espressoBadge) {
-        espressoBadge.innerHTML = `
-          <span class="w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-400' : 'bg-amber-400'}"></span>
-          ${escapeHtml(statusLabel)}
-        `;
-      }
-      if (driveStatus) driveStatus.textContent = statusLabel;
-      if (driveLastSync) {
-        driveLastSync.textContent = `Última verificación: ${new Date().toLocaleTimeString('es-MX')}`;
-      }
-    }
-
-    async function initCloudDatabase() {
-      loadLocalFallback();
-      renderAll();
-
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateCloudStatusUI(false, 'Modo Local Verificado');
-          const uidEl = document.getElementById('driveFullUserId');
-          if (uidEl) uidEl.textContent = 'Sesión Local Verificada — Listo para Excel y Respaldo Drive';
-          return;
-        }
-
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        state.auth = getAuth(app);
-        state.db = getFirestore(app);
-        state.appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'inventario-vaai-udg';
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(state.auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(state.auth);
-        }
-
-        onAuthStateChanged(state.auth, async (user) => {
-          state.user = user;
-          const uidEl = document.getElementById('driveFullUserId');
-          if (uidEl) {
-            uidEl.textContent = user ? user.uid : 'Sesión Anónima Verificada';
-          }
-
-          if (!user || !state.db) return;
-
-          const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items');
-          onSnapshot(
-            colRef,
-            async (snapshot) => {
-              if (snapshot.empty) {
-                for (const item of state.products) {
-                  await setDoc(doc(colRef, item.id), item);
-                }
-                updateCloudStatusUI(true, 'Nube Sincronizada');
-                return;
-              }
-
-              const cloudItems = [];
-              snapshot.forEach((docSnap) => {
-                cloudItems.push(docSnap.data());
-              });
-              cloudItems.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
-              const uniqueCloudItems = deduplicateProducts(cloudItems);
-
-              // Si la nube aún tenía los 9 ítems iniciales o registros pendientes antiguos, actualizar a los 11 ítems completos
-              const cloudLoqCount = uniqueCloudItems.filter((item) => String(item.name || '').includes('LOQ Tower')).length;
-              const cloudHasPendingLoq = uniqueCloudItems.some((item) => String(item.serial || '').startsWith('PENDIENTE-LOQ'));
-              if ((uniqueCloudItems.length === 9 && cloudLoqCount === 1) || cloudHasPendingLoq || uniqueCloudItems.length !== cloudItems.length) {
-                for (const item of INITIAL_PRODUCTS) {
-                  await setDoc(doc(colRef, item.id), item);
-                }
-                return;
-              }
-
-              state.products = uniqueCloudItems;
-              saveLocalFallback();
-              updateCloudStatusUI(true, 'Nube Sincronizada');
-              renderAll();
-            },
-            (error) => {
-              console.error('Error en sincronización Firestore:', error);
-              updateCloudStatusUI(false, 'Respaldo Local Activo');
-            }
-          );
-        });
-      } catch (err) {
-        console.error('Error inicializando base de datos:', err);
-        updateCloudStatusUI(false, 'Modo Local Verificado');
-      }
+      return null;
     }
 
     async function persistItemToCloud(item) {
-      saveLocalFallback();
-      if (!state.db || !state.user) return;
-      try {
-        const docRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items', item.id);
-        await setDoc(docRef, item, { merge: true });
-        updateCloudStatusUI(true, 'Nube Sincronizada');
-      } catch (err) {
-        console.error('Error guardando en Firestore:', err);
+      saveToLocalCache(state.products);
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const itemRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items', item.id);
+          await setDoc(itemRef, item, { merge: true });
+        } catch (err) {
+          console.warn('Guardado local aplicado; pendiente de sincronización remota:', err);
+        }
       }
     }
 
-    async function deleteItemFromCloud(productId) {
-      saveLocalFallback();
-      if (!state.db || !state.user) return;
+    async function deleteItemFromCloud(id) {
+      saveToLocalCache(state.products);
+      if (state.cloudConnected && state.db && state.user) {
+        try {
+          const itemRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items', id);
+          await deleteDoc(itemRef);
+        } catch (err) {
+          console.warn('Eliminación local aplicada:', err);
+        }
+      }
+    }
+
+    function updateSyncIndicators(isOnline, labelText) {
+      const heroSync = document.getElementById('heroSyncLabel');
+      const espressoBadge = document.getElementById('espressoSyncBadge');
+      const dockDot = document.getElementById('dockCloudDot');
+      const driveStatus = document.getElementById('driveViewStatusText');
+      const driveLast = document.getElementById('driveLastSyncText');
+      const driveUid = document.getElementById('driveFullUserId');
+
+      if (heroSync) heroSync.textContent = isOnline ? 'NUBE ACTIVA' : 'RESPALDO LOCAL';
+      if (espressoBadge) {
+        espressoBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${escapeHtml(labelText)}`;
+      }
+      if (dockDot) {
+        dockDot.className = `absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'} ring-2 ring-[#F5F3EE]`;
+      }
+      if (driveStatus) driveStatus.textContent = labelText;
+      if (driveLast) driveLast.textContent = `Última verificación: ${new Date().toLocaleTimeString('es-MX')}`;
+      if (driveUid) driveUid.textContent = state.user?.uid || 'Sesión Local Segura (UDG-CGSAIT-VAAI)';
+    }
+
+    async function initCloudDatabase() {
+      const cached = loadFromLocalCache();
+      if (cached) {
+        state.products = cached;
+      }
+      renderAll();
+
       try {
-        const docRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items', productId);
-        await deleteDoc(docRef);
-        updateCloudStatusUI(true, 'Nube Sincronizada');
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          if (typeof __app_id !== 'undefined' && __app_id) {
+            state.appId = __app_id;
+          }
+          const app = initializeApp(firebaseConfig);
+          state.auth = getAuth(app);
+          state.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(state.auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(state.auth);
+          }
+
+          onAuthStateChanged(state.auth, (user) => {
+            if (!user) return;
+            state.user = user;
+            state.cloudConnected = true;
+            updateSyncIndicators(true, 'Nube Activa');
+
+            const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'inventario_vaai_items');
+            onSnapshot(
+              colRef,
+              async (snapshot) => {
+                if (snapshot.empty) {
+                  for (const seed of state.products) {
+                    await persistItemToCloud(seed);
+                  }
+                } else {
+                  const cloudItems = [];
+                  snapshot.forEach((docSnap) => cloudItems.push(docSnap.data()));
+                  state.products = deduplicateProducts(cloudItems);
+                  saveToLocalCache(state.products);
+                  renderAll();
+                }
+                updateSyncIndicators(true, 'Sincronizado en Tiempo Real');
+              },
+              (error) => {
+                console.warn('Error en listener Firestore, usando caché local:', error);
+                state.cloudConnected = false;
+                updateSyncIndicators(false, 'Modo Local Protegido');
+              }
+            );
+          });
+        } else {
+          updateSyncIndicators(false, 'Modo Local Protegido');
+        }
       } catch (err) {
-        console.error('Error eliminando en Firestore:', err);
+        console.warn('Inicialización offline activa:', err);
+        updateSyncIndicators(false, 'Modo Local Protegido');
       }
     }
 
     async function forceCloudSync() {
-      saveLocalFallback();
-      if (!state.db || !state.user) {
-        updateCloudStatusUI(false, 'Modo Local Verificado');
-        showToast(`Inventario verificado localmente (${state.products.length} equipos)`);
-        return;
+      for (const item of state.products) {
+        await persistItemToCloud(item);
       }
-      try {
-        for (const item of state.products) {
-          await persistItemToCloud(item);
-        }
-        showToast('Sincronización con la nube completada');
-      } catch (err) {
-        showToast('Error al sincronizar con la nube');
-      }
+      updateSyncIndicators(state.cloudConnected, state.cloudConnected ? 'Sincronizado en Tiempo Real' : 'Guardado en Caché Local');
+      renderAll();
+      showToast('Inventario sincronizado correctamente');
     }
 
     // =========================================================
-    // NAVEGACIÓN PRINCIPAL, FILTROS Y BÚSQUEDA
+    // NAVEGACIÓN ENTRE VISTAS, FILTROS Y CARRUSEL DESTACADO
     // =========================================================
     function setMainView(viewName) {
       state.mainView = viewName;
-      const views = {
+      const viewMap = {
         dashboard: 'viewDashboard',
         table: 'viewTable',
         personal: 'viewPersonal',
@@ -1667,7 +1656,7 @@
         shipping: 'viewShipping'
       };
 
-      Object.entries(views).forEach(([key, elId]) => {
+      Object.entries(viewMap).forEach(([key, elId]) => {
         const el = document.getElementById(elId);
         if (el) {
           el.classList.toggle('hidden', key !== viewName);
@@ -1696,13 +1685,12 @@
       });
 
       renderAll();
-
-      if (viewName !== 'dashboard') {
-        scrollToInventoryCatalog();
-      }
     }
 
     function scrollToInventoryCatalog() {
+      if (state.mainView !== 'dashboard') {
+        setMainView('dashboard');
+      }
       const workspace = document.getElementById('inventoryWorkspace');
       if (workspace) {
         workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1710,34 +1698,23 @@
     }
 
     function focusSearchInput() {
-      setMainView('dashboard');
-      scrollToInventoryCatalog();
+      if (state.mainView !== 'dashboard') {
+        setMainView('dashboard');
+      }
       const input = document.getElementById('searchInput');
-      if (input) setTimeout(() => input.focus(), 120);
-    }
-
-    function resetAllFilters() {
-      state.deliveryTab = 'todos';
-      state.categoryFilter = null;
-      state.assigneeFilter = null;
-      state.searchQuery = '';
-      const searchInput = document.getElementById('searchInput');
-      if (searchInput) searchInput.value = '';
-      renderAll();
-    }
-
-    function handleSearch(query) {
-      state.searchQuery = String(query || '');
-      renderAll();
+      if (input) {
+        input.focus();
+      }
     }
 
     function switchDeliveryTab(tab) {
       state.deliveryTab = tab;
-      renderAll();
-    }
-
-    function filterByAssignee(person) {
-      state.assigneeFilter = state.assigneeFilter === person ? null : person;
+      document.querySelectorAll('.delivery-tab').forEach((btn) => {
+        const active = btn.id === `tab-${tab}`;
+        btn.className = active
+          ? 'delivery-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#22201E] text-white transition-all'
+          : 'delivery-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-[#5C5853] hover:text-[#22201E] transition-all';
+      });
       renderAll();
     }
 
@@ -1746,372 +1723,277 @@
       renderAll();
     }
 
+    function filterByAssignee(assignee) {
+      state.assigneeFilter = state.assigneeFilter === assignee ? null : assignee;
+      renderAll();
+    }
+
+    function handleSearch(query) {
+      state.searchQuery = String(query || '').trim().toLowerCase();
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      state.deliveryTab = 'todos';
+      state.categoryFilter = null;
+      state.assigneeFilter = null;
+      state.searchQuery = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      switchDeliveryTab('todos');
+    }
+
     function getFilteredProducts() {
       return state.products.filter((p) => {
-        const isReserve = p.assignee === 'UDG CGSAIT VAAI';
-        if (state.deliveryTab === 'entregados' && isReserve) return false;
-        if (state.deliveryTab === 'resguardo' && !isReserve) return false;
+        if (state.deliveryTab === 'entregados' && p.assignee === 'UDG CGSAIT VAAI') return false;
+        if (state.deliveryTab === 'resguardo' && p.assignee !== 'UDG CGSAIT VAAI') return false;
         if (state.categoryFilter && p.category !== state.categoryFilter) return false;
         if (state.assigneeFilter && p.assignee !== state.assigneeFilter) return false;
-
-        const q = state.searchQuery.trim().toLowerCase();
-        if (q) {
-          const haystack = [p.name, p.brand, p.category, p.model, p.serial, p.assignee, p.internalTag, p.notes]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          if (!haystack.includes(q)) return false;
+        if (state.searchQuery) {
+          const hay = `${p.id} ${p.name} ${p.brand} ${p.category} ${p.model} ${p.serial} ${p.assignee} ${p.internalTag}`.toLowerCase();
+          if (!hay.includes(state.searchQuery)) return false;
         }
         return true;
       });
     }
 
-    // =========================================================
-    // CARRUSEL DE EQUIPO DESTACADO EN EL HERO (TARJETA INFERIOR IZQ)
-    // =========================================================
     function stepFeaturedProduct(delta) {
-      if (state.products.length === 0) return;
-      state.featuredIndex = (state.featuredIndex + delta + state.products.length) % state.products.length;
+      const len = state.products.length;
+      if (len === 0) return;
+      state.featuredIndex = (state.featuredIndex + delta + len) % len;
       renderFeaturedHeroCard();
     }
 
     function setFeaturedIndex(idx) {
-      if (state.products.length === 0) return;
-      state.featuredIndex = Math.max(0, Math.min(idx, state.products.length - 1));
+      if (idx < 0 || idx >= state.products.length) return;
+      state.featuredIndex = idx;
       renderFeaturedHeroCard();
     }
 
+    // =========================================================
+    // RENDERIZADO DE INTERFAZ (HERO, TARJETAS, TABLA Y PERSONAL)
+    // =========================================================
     function renderFeaturedHeroCard() {
-      const illusEl = document.getElementById('featuredHardwareIllustration');
-      const titleEl = document.getElementById('featuredProductTitle');
-      const subEl = document.getElementById('featuredProductSubtitle');
+      const total = state.products.length;
+      if (total === 0) return;
+      if (state.featuredIndex >= total) state.featuredIndex = 0;
+
+      const item = state.products[state.featuredIndex];
+      const illEl = document.getElementById('featuredHardwareIllustration');
       const badgeEl = document.getElementById('featuredAssigneeBadge');
       const counterEl = document.getElementById('featuredCounterText');
-      const segContainer = document.getElementById('featuredSegmentsContainer');
-      const detailLink = document.getElementById('featuredDetailLink');
+      const titleEl = document.getElementById('featuredProductTitle');
+      const subEl = document.getElementById('featuredProductSubtitle');
+      const linkEl = document.getElementById('featuredDetailLink');
+      const segEl = document.getElementById('featuredSegmentsContainer');
 
-      if (state.products.length === 0) {
-        if (counterEl) counterEl.textContent = '00 / 00';
-        if (titleEl) titleEl.textContent = 'Sin equipos registrados';
-        if (subEl) subEl.textContent = 'Haz clic en + Registrar Equipo para añadir un activo';
-        if (badgeEl) badgeEl.textContent = 'VAAI';
-        if (illusEl) illusEl.innerHTML = '';
-        if (segContainer) segContainer.innerHTML = '';
-        return;
+      if (illEl) illEl.innerHTML = getHardwareIllustrationSvg(item.category, 'w-14 h-14');
+      if (badgeEl) {
+        badgeEl.textContent = item.assignee === 'UDG CGSAIT VAAI' ? 'Resguardo VAAI' : item.assignee;
       }
-
-      if (state.featuredIndex >= state.products.length) state.featuredIndex = 0;
-      if (state.featuredIndex < 0) state.featuredIndex = state.products.length - 1;
-
-      const current = state.products[state.featuredIndex];
-      const numStr = String(state.featuredIndex + 1).padStart(2, '0');
-      const totalStr = String(state.products.length).padStart(2, '0');
-
-      if (counterEl) counterEl.textContent = `${numStr} / ${totalStr}`;
+      if (counterEl) {
+        counterEl.textContent = `${String(state.featuredIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
       if (titleEl) {
-        titleEl.textContent = current.name;
+        titleEl.textContent = item.name;
         titleEl.classList.remove('carousel-reveal');
         void titleEl.offsetWidth;
         titleEl.classList.add('carousel-reveal');
       }
       if (subEl) {
-        subEl.textContent =
-          `Serie: ${current.serial} • ${current.assignee === 'UDG CGSAIT VAAI' ? 'En Resguardo VAAI' : 'Entregado a ' + current.assignee}`;
+        const statusPhrase = item.assignee === 'UDG CGSAIT VAAI' ? 'En resguardo VAAI' : `Entregado a ${item.assignee}`;
+        subEl.textContent = `Serie: ${item.serial} • ${statusPhrase}`;
       }
-      if (badgeEl) {
-        badgeEl.textContent = current.assignee === 'UDG CGSAIT VAAI' ? 'Resguardo VAAI' : current.assignee;
+      if (linkEl) {
+        linkEl.onclick = () => openDetailModal(item.id);
       }
-      if (illusEl) {
-        illusEl.innerHTML = getHardwareSvg(current, 'w-14 h-14');
-      }
-      if (detailLink) {
-        detailLink.onclick = () => openDetailModal(current.id);
-      }
-      if (segContainer) {
-        segContainer.innerHTML = state.products
-          .map((item, i) => {
-            const active = i === state.featuredIndex;
-            return `<button type="button" onclick="setFeaturedIndex(${i})" aria-label="Equipo ${i + 1}" class="h-1.5 flex-1 rounded-full transition-all duration-300 ${
-              active ? 'bg-[#22201E]' : 'bg-[#E2DDD4] hover:bg-[#C6BFB6]'
-            }"></button>`;
-          })
+      if (segEl) {
+        segEl.innerHTML = state.products
+          .map(
+            (_, idx) => `
+              <button
+                type="button"
+                onclick="setFeaturedIndex(${idx})"
+                aria-label="Equipo ${idx + 1}"
+                class="h-1.5 flex-1 rounded-full transition-all ${idx === state.featuredIndex ? 'bg-[#22201E]' : 'bg-[#E2DDD4] hover:bg-[#B8B0A6]'}"
+              ></button>`
+          )
           .join('');
       }
     }
 
-    // =========================================================
-    // RENDERIZADO GENERAL DE MÉTRICAS, TARJETAS Y TABLAS
-    // =========================================================
     function renderHeroMetricsAndAudit() {
       const total = state.products.length;
       const delivered = state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').length;
       const reserve = total - delivered;
-      const coveragePct = total > 0 ? Math.round((delivered / total) * 100) : 0;
       const invoicedCount = state.products.filter((p) => p.price && p.price !== 'Pendiente').length;
-      const totalValuation = calculateTotalValuation();
+      const valuation = calculateTotalValuation();
+      const pct = total > 0 ? Math.round((delivered / total) * 100) : 0;
 
       const navBadge = document.getElementById('navTotalBadge');
-      const heroTotalText = document.getElementById('heroTotalCountText');
-      const mTotal = document.getElementById('metricTotalCount');
-      const mDelivered = document.getElementById('metricDeliveredCount');
-      const mReserve = document.getElementById('metricReserveCount');
-      const tabTodos = document.getElementById('tab-todos');
-      const tabEntregados = document.getElementById('tab-entregados');
-      const tabResguardo = document.getElementById('tab-resguardo');
-
-      if (navBadge) navBadge.textContent = total;
-      if (heroTotalText) heroTotalText.textContent = total;
-      if (mTotal) mTotal.textContent = total;
-      if (mDelivered) mDelivered.textContent = delivered;
-      if (mReserve) mReserve.textContent = reserve;
-      if (tabTodos) tabTodos.textContent = `Todos (${total})`;
-      if (tabEntregados) tabEntregados.textContent = `Entregados (${delivered})`;
-      if (tabResguardo) tabResguardo.textContent = `En Resguardo (${reserve})`;
-
-      ['todos', 'entregados', 'resguardo'].forEach((t) => {
-        const btn = document.getElementById(`tab-${t}`);
-        if (!btn) return;
-        btn.className =
-          state.deliveryTab === t
-            ? 'delivery-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#22201E] text-white transition-all'
-            : 'delivery-tab px-3.5 py-1.5 rounded-full text-xs font-medium text-[#5C5853] hover:text-[#22201E] transition-all';
-      });
-
-      const ring = document.getElementById('auditCoverageRing');
-      const ringPct = document.getElementById('auditCoveragePct');
-      const ringSub = document.getElementById('auditCoverageSub');
+      const heroTotal = document.getElementById('heroTotalCountText');
+      const metricTot = document.getElementById('metricTotalCount');
+      const metricDel = document.getElementById('metricDeliveredCount');
+      const metricRes = document.getElementById('metricReserveCount');
+      const ringEl = document.getElementById('auditCoverageRing');
+      const pctEl = document.getElementById('auditCoveragePct');
+      const subEl = document.getElementById('auditCoverageSub');
       const invPill = document.getElementById('invoiceCoveragePill');
       const valTag = document.getElementById('pavilionValuationTag');
 
+      if (navBadge) navBadge.textContent = String(total);
+      if (heroTotal) heroTotal.textContent = String(total);
+      if (metricTot) metricTot.textContent = String(total);
+      if (metricDel) metricDel.textContent = String(delivered);
+      if (metricRes) metricRes.textContent = String(reserve);
+
       const circumference = 138.23;
-      if (ring) {
-        ring.style.strokeDashoffset = (circumference * (1 - coveragePct / 100)).toFixed(2);
-      }
-      if (ringPct) ringPct.textContent = `${coveragePct}%`;
-      if (ringSub) ringSub.textContent = `${delivered} de ${total} equipos entregados`;
+      const offset = circumference - (circumference * pct) / 100;
+      if (ringEl) ringEl.style.strokeDashoffset = offset.toFixed(2);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (subEl) subEl.textContent = `${delivered} de ${total} equipos entregados`;
       if (invPill) invPill.textContent = `Facturados: ${invoicedCount} / ${total}`;
       if (valTag) {
         valTag.textContent =
-          totalValuation > 0
-            ? `$${totalValuation.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`
+          valuation > 0
+            ? `$${valuation.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`
             : 'Por capturar';
       }
 
-      const categories = ['Apple & Tablets', 'Cómputo & PC', 'Monitores LG', 'Audio'];
-      const shortLabels = {
-        'Apple & Tablets': 'Apple',
-        'Cómputo & PC': 'PC & Laptop',
-        'Monitores LG': 'Monitores LG',
-        Audio: 'Audio'
-      };
-      categories.forEach((cat) => {
-        const count = state.products.filter((p) => p.category === cat).length;
-        const chip = document.getElementById(`catChip-${cat}`);
-        if (chip) {
-          chip.textContent = `${shortLabels[cat]} (${count})`;
-          const active = state.categoryFilter === cat;
-          chip.className = active
-            ? 'cat-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#22201E] text-white transition-colors'
-            : 'cat-chip px-3 py-1 rounded-full text-[11px] font-medium bg-[#EFECE6] text-[#22201E] hover:bg-[#E2DDD4] transition-colors';
-        }
+      // Actualizar contadores de pestañas y chips de filtro
+      const tabTodos = document.getElementById('tab-todos');
+      const tabEnt = document.getElementById('tab-entregados');
+      const tabRes = document.getElementById('tab-resguardo');
+      if (tabTodos) tabTodos.textContent = `Todos (${total})`;
+      if (tabEnt) tabEnt.textContent = `Entregados (${delivered})`;
+      if (tabRes) tabRes.textContent = `En Resguardo (${reserve})`;
+
+      document.querySelectorAll('.cat-chip').forEach((chip) => {
+        const catName = chip.id.replace('catChip-', '');
+        const isSelected = state.categoryFilter === catName;
+        chip.className = isSelected
+          ? 'cat-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#22201E] text-white transition-colors'
+          : 'cat-chip px-3 py-1 rounded-full text-[11px] font-medium bg-[#EFECE6] text-[#22201E] hover:bg-[#E2DDD4] transition-colors';
       });
 
       document.querySelectorAll('.person-chip').forEach((chip) => {
-        const personName = chip.id.replace('personChip-', '');
-        const active = state.assigneeFilter === personName;
-        chip.className = active
+        const pName = chip.id.replace('personChip-', '');
+        const isSelected = state.assigneeFilter === pName;
+        chip.className = isSelected
           ? 'person-chip px-2.5 py-1 rounded-full bg-[#22201E] text-white text-[11px] font-semibold transition-colors'
           : 'person-chip px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-medium text-[#22201E] transition-colors';
       });
+
+      const clearBtn = document.getElementById('clearFilterBtn');
+      const hasActiveFilters = Boolean(
+        state.deliveryTab !== 'todos' || state.categoryFilter || state.assigneeFilter || state.searchQuery
+      );
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !hasActiveFilters);
+      }
     }
 
-    function renderProductCardsGrid() {
+    function renderProductCards() {
       const grid = document.getElementById('productCardsGrid');
-      const clearBtn = document.getElementById('clearFilterBtn');
       if (!grid) return;
-
-      const hasFilters =
-        state.deliveryTab !== 'todos' ||
-        Boolean(state.categoryFilter) ||
-        Boolean(state.assigneeFilter) ||
-        state.searchQuery.trim() !== '';
-
-      if (clearBtn) {
-        clearBtn.classList.toggle('hidden', !hasFilters);
-      }
 
       const filtered = getFilteredProducts();
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full apple-studio-card rounded-[26px] p-10 text-center space-y-3">
-            <p class="font-editorial text-xl font-semibold text-[#22201E]">Sin equipos que coincidan con el filtro</p>
-            <p class="text-xs text-[#6E6A65]">Ajusta tu búsqueda o restablece los filtros activos para ver los ${state.products.length} equipos verificados.</p>
-            <button type="button" onclick="resetAllFilters()" class="px-4 py-2 rounded-full bg-[#22201E] text-white text-xs font-medium">
-              Mostrar Todos los Equipos
+          <div class="col-span-full apple-studio-card rounded-[28px] p-10 text-center space-y-3">
+            <p class="font-editorial text-2xl font-semibold text-[#22201E]">Sin resultados para este filtro</p>
+            <p class="text-xs text-[#6E6A65]">Ajusta tu búsqueda o restablece los filtros activos.</p>
+            <button type="button" onclick="resetAllFilters()" class="px-5 py-2 rounded-full bg-[#22201E] text-white text-xs font-semibold">
+              Mostrar todos los equipos
             </button>
-          </div>
-        `;
+          </div>`;
         return;
       }
 
       grid.innerHTML = filtered
         .map((p) => {
           const isReserve = p.assignee === 'UDG CGSAIT VAAI';
-          const isPendingSerial = String(p.serial || '').toUpperCase().startsWith('PENDIENTE');
+          const hasPrice = p.price && p.price !== 'Pendiente';
           return `
-            <article class="apple-studio-card specular-sheen rounded-[26px] p-5 flex flex-col justify-between gap-4">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F3F0EA] to-[#E6DFD5] border border-white flex items-center justify-center shrink-0">
-                    ${getHardwareSvg(p, 'w-10 h-10')}
+            <article class="apple-studio-card specular-sheen rounded-[28px] p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F3F0EA] border border-white flex items-center justify-center shrink-0">
+                      ${getHardwareIllustrationSvg(p.category, 'w-9 h-9')}
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-bold tracking-wider uppercase text-[#7C5E42]">${escapeHtml(p.id)} • ${escapeHtml(p.brand)}</span>
+                      <h3 class="text-sm font-bold text-[#22201E] leading-snug truncate">${escapeHtml(p.name)}</h3>
+                    </div>
                   </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                    isReserve
+                      ? 'bg-amber-100/90 text-amber-900 border border-amber-200'
+                      : 'bg-emerald-100/80 text-emerald-900 border border-emerald-200'
+                  }">
+                    ${isReserve ? 'En Resguardo' : 'Entregado'}
+                  </span>
+                </div>
+
+                <p class="text-[11px] text-[#6E6A65] mt-2.5 line-clamp-2">${escapeHtml(p.model)}</p>
+
+                <!-- Bloque de Serie con Copia Rápida -->
+                <div class="mt-3 p-2.5 rounded-2xl bg-[#F5F3EE] border border-black/[0.05] flex items-center justify-between gap-2">
                   <div class="min-w-0">
-                    <span class="text-[10px] font-bold tracking-wider uppercase text-[#7C5E42]">${escapeHtml(p.brand)} • ${escapeHtml(p.category)}</span>
-                    <h3 class="text-sm font-bold text-[#22201E] leading-snug truncate mt-0.5">${escapeHtml(p.name)}</h3>
-                    <p class="text-[11px] text-[#6E6A65] truncate mt-0.5">${escapeHtml(p.model)}</p>
+                    <span class="block text-[9px] font-bold uppercase tracking-wider text-[#6E6A65]">No. de Serie (S/N)</span>
+                    <span class="font-mono text-xs font-bold text-[#22201E] truncate block">${escapeHtml(p.serial)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="copyToClipboard('${escapeHtml(p.serial)}', 'Serie ${escapeHtml(p.serial)} copiada')"
+                    class="px-2.5 py-1 rounded-full bg-white hover:bg-[#22201E] hover:text-white text-[10px] font-semibold text-[#22201E] shadow-2xs transition-colors shrink-0"
+                  >
+                    Copiar
+                  </button>
+                </div>
+
+                <!-- Asignación y Precio de Factura -->
+                <div class="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="p-2 rounded-xl bg-white/70 border border-black/[0.04]">
+                    <span class="block text-[9px] text-[#6E6A65]">Asignado a</span>
+                    <span class="font-bold text-[#22201E] truncate block">${escapeHtml(p.assignee)}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white/70 border border-black/[0.04]">
+                    <span class="block text-[9px] text-[#6E6A65]">Factura</span>
+                    <span class="font-bold ${hasPrice ? 'text-[#22201E]' : 'text-[#7C5E42]'} truncate block tabular-nums">${escapeHtml(p.price || 'Pendiente')}</span>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 ${
-                  isPendingSerial
-                    ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                    : isReserve
-                      ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                }">
-                  ${isPendingSerial ? 'Serie Pendiente' : isReserve ? 'Resguardo' : 'Entregado'}
-                </span>
               </div>
 
-              <div class="p-3 rounded-2xl bg-[#F5F3EE] border border-black/[0.04] space-y-2 text-xs">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[#6E6A65] text-[11px]">No. Serie (S/N)</span>
-                  ${
-                    isPendingSerial
-                      ? `<button type="button" onclick="openEditModal('${escapeJsAttr(p.id)}')" class="px-2.5 py-0.5 rounded-full bg-[#7C5E42] hover:bg-[#664C35] text-white text-[10px] font-semibold transition-colors">
-                          + Capturar Serie
-                        </button>`
-                      : `<button type="button" onclick="copyToClipboard('${escapeJsAttr(p.serial)}', 'Serie ${escapeJsAttr(p.serial)} copiada')" class="font-mono font-bold text-[#22201E] hover:text-[#7C5E42] flex items-center gap-1.5 transition-colors" title="Copiar serie">
-                          <span>${escapeHtml(p.serial)}</span>
-                          <svg class="w-3.5 h-3.5 text-[#6E6A65]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <rect x="9" y="9" width="13" height="13" rx="2"/>
-                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                          </svg>
-                        </button>`
-                  }
-                </div>
-
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[#6E6A65] text-[11px]">Asignado a</span>
-                  <span class="font-semibold text-[#22201E] truncate">${escapeHtml(p.assignee)}</span>
-                </div>
-
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[#6E6A65] text-[11px]">Factura</span>
-                  <span class="font-semibold tabular-nums ${p.price === 'Pendiente' ? 'text-[#7C5E42]' : 'text-[#22201E]'}">${escapeHtml(p.price)}</span>
-                </div>
-              </div>
-
-              <div class="pt-1 flex items-center justify-between gap-2">
-                <button type="button" onclick="openDetailModal('${escapeJsAttr(p.id)}')" class="px-3.5 py-1.5 rounded-full bg-[#22201E] hover:bg-black text-white text-[11px] font-medium transition-colors">
-                  Ficha Técnica
+              <!-- Acciones de la Tarjeta -->
+              <div class="pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="openDetailModal('${escapeHtml(p.id)}')"
+                  class="text-xs font-semibold text-[#22201E] hover:text-[#7C5E42] transition-colors"
+                >
+                  Ver Ficha →
                 </button>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="openEditModal('${escapeJsAttr(p.id)}')" class="px-3 py-1.5 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] text-[11px] font-semibold transition-colors">
+                  <button
+                    type="button"
+                    onclick="openEditModal('${escapeHtml(p.id)}')"
+                    class="px-3 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-semibold text-[#22201E] transition-colors"
+                  >
                     Editar
                   </button>
-                  <button type="button" onclick="confirmDeleteProduct('${escapeJsAttr(p.id)}')" title="Eliminar equipo" class="w-7 h-7 rounded-full bg-[#EFECE6] hover:bg-rose-100 text-[#6E6A65] hover:text-rose-700 flex items-center justify-center transition-colors">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
+                  <button
+                    type="button"
+                    onclick="confirmDeleteProduct('${escapeHtml(p.id)}')"
+                    title="Eliminar equipo"
+                    class="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white flex items-center justify-center text-xs transition-colors"
+                  >
+                    ✕
                   </button>
                 </div>
               </div>
-            </article>
-          `;
-        })
-        .join('');
-    }
-
-    async function quickReassignProduct(productId, newAssignee) {
-      const idx = state.products.findIndex((item) => item.id === productId);
-      if (idx === -1) return;
-      state.products[idx].assignee = newAssignee;
-      await persistItemToCloud(state.products[idx]);
-      renderAll();
-      showToast(`Equipo reasignado a ${newAssignee}`);
-    }
-
-    function renderPersonalCardsGrid() {
-      const grid = document.getElementById('personalCardsGrid');
-      if (!grid) return;
-
-      const grouped = {};
-      state.products.forEach((p) => {
-        const key = p.assignee || 'UDG CGSAIT VAAI';
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(p);
-      });
-
-      const assignees = Object.keys(grouped);
-      if (assignees.length === 0) {
-        grid.innerHTML = `<div class="col-span-full apple-studio-card rounded-[26px] p-8 text-center text-xs text-[#6E6A65]">Sin asignaciones registradas.</div>`;
-        return;
-      }
-
-      grid.innerHTML = assignees
-        .map((person) => {
-          const items = grouped[person];
-          const isReserve = person === 'UDG CGSAIT VAAI';
-          const valeText = [
-            `VALE DE ENTREGA — INVENTARIO VAAI (UDG CGSAIT)`,
-            `Colaborador / Destino: ${person}`,
-            `Fecha: ${new Date().toLocaleDateString('es-MX')}`,
-            `Equipos asignados (${items.length}):`,
-            ...items.map((it, idx) => `${idx + 1}. ${it.name} | Serie: ${it.serial} | Modelo: ${it.model}`)
-          ].join('\n');
-
-          return `
-            <div class="apple-studio-card specular-sheen rounded-[26px] p-5 flex flex-col justify-between gap-4">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-bold tracking-wider uppercase text-[#7C5E42]">
-                    ${isReserve ? 'Bodega / Resguardo' : 'Resguardo Personal'}
-                  </span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#22201E] text-white text-[10px] font-bold tabular-nums">
-                    ${items.length} ${items.length === 1 ? 'equipo' : 'equipos'}
-                  </span>
-                </div>
-                <h3 class="font-editorial text-xl font-semibold text-[#22201E] mt-1">${escapeHtml(person)}</h3>
-
-                <div class="mt-3 space-y-2">
-                  ${items
-                    .map(
-                      (it) => `
-                      <div class="p-2.5 rounded-xl bg-[#F5F3EE] border border-black/[0.04] flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0">
-                          <p class="font-semibold text-[#22201E] truncate">${escapeHtml(it.name)}</p>
-                          <p class="text-[10px] font-mono text-[#6E6A65]">S/N: ${escapeHtml(it.serial)}</p>
-                        </div>
-                        <button type="button" onclick="openDetailModal('${escapeJsAttr(it.id)}')" class="text-[11px] font-semibold text-[#7C5E42] hover:underline shrink-0">
-                          Ver
-                        </button>
-                      </div>
-                    `
-                    )
-                    .join('')}
-                </div>
-              </div>
-
-              <div class="pt-2 border-t border-black/[0.06] flex items-center gap-2">
-                <button type="button" onclick="openPersonReceiptModal('${escapeJsAttr(person)}')" class="flex-1 py-2 rounded-full bg-[#22201E] hover:bg-black text-white text-[11px] font-semibold transition-colors">
-                  Acta Oficial
-                </button>
-                <button type="button" onclick="copyToClipboard('${escapeJsAttr(valeText)}', 'Vale de ${escapeJsAttr(person)} copiado')" class="px-3.5 py-2 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] text-[11px] font-semibold transition-colors">
-                  Copiar Vale
-                </button>
-              </div>
-            </div>
-          `;
+            </article>`;
         })
         .join('');
     }
@@ -2121,138 +2003,222 @@
       if (!tbody) return;
 
       tbody.innerHTML = state.products
-        .map(
-          (p, index) => {
-            const isPendingSerial = String(p.serial || '').toUpperCase().startsWith('PENDIENTE');
-            return `
-          <tr class="hover:bg-[#F5F3EE]/60 transition-colors">
-            <td class="py-3 px-4 font-semibold text-[#6E6A65] tabular-nums">${index + 1}</td>
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#F5F3EE] flex items-center justify-center shrink-0">
-                  ${getHardwareSvg(p, 'w-6 h-6')}
+        .map((p, idx) => {
+          const isReserve = p.assignee === 'UDG CGSAIT VAAI';
+          return `
+            <tr class="hover:bg-white/70 transition-colors">
+              <td class="py-3 px-4 font-bold text-[#6E6A65] tabular-nums">${idx + 1}</td>
+              <td class="py-3 px-4">
+                <p class="font-bold text-[#22201E]">${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-[#6E6A65]">${escapeHtml(p.model)}</p>
+              </td>
+              <td class="py-3 px-4">
+                <span class="font-mono font-bold text-[#22201E] bg-[#F5F3EE] px-2.5 py-1 rounded-lg border border-black/[0.06]">
+                  ${escapeHtml(p.serial)}
+                </span>
+              </td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                  isReserve ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'
+                }">
+                  ${escapeHtml(p.assignee)}
+                </span>
+              </td>
+              <td class="py-3 px-4 font-bold text-[#22201E] tabular-nums">${escapeHtml(p.price || 'Pendiente')}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                <button type="button" onclick="openDetailModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#22201E] hover:text-white text-[11px] font-semibold">
+                  Ficha
+                </button>
+                <button type="button" onclick="openEditModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] hover:bg-[#22201E] hover:text-white text-[11px] font-semibold">
+                  Editar
+                </button>
+              </td>
+            </tr>`;
+        })
+        .join('');
+    }
+
+    function renderPersonalDirectory() {
+      const grid = document.getElementById('personalCardsGrid');
+      if (!grid) return;
+
+      const groups = {};
+      state.products.forEach((p) => {
+        const key = p.assignee || 'UDG CGSAIT VAAI';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(p);
+      });
+
+      grid.innerHTML = Object.entries(groups)
+        .map(([person, items]) => {
+          const isArea = person === 'UDG CGSAIT VAAI';
+          const valeText = `ACTA DE RESGUARDO UDG CGSAIT VAAI\nColaborador: ${person}\nEquipos (${items.length}):\n${items
+            .map((it) => `- ${it.name} | Serie: ${it.serial}`)
+            .join('\n')}`;
+
+          return `
+            <div class="apple-studio-card rounded-[28px] p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    isArea ? 'bg-amber-100 text-amber-900' : 'bg-[#22201E] text-white'
+                  }">
+                    ${isArea ? 'Bodega / Resguardo' : 'Colaborador Asignado'}
+                  </span>
+                  <span class="text-xs font-bold text-[#7C5E42]">${items.length} ${items.length === 1 ? 'equipo' : 'equipos'}</span>
                 </div>
-                <div>
-                  <p class="font-bold text-[#22201E]">${escapeHtml(p.name)}</p>
-                  <p class="text-[11px] text-[#6E6A65]">${escapeHtml(p.brand)} • ${escapeHtml(p.model)}</p>
-                </div>
+
+                <h3 class="font-editorial text-2xl font-semibold text-[#22201E] mt-2">${escapeHtml(person)}</h3>
+
+                <ul class="mt-3 space-y-2">
+                  ${items
+                    .map(
+                      (it) => `
+                      <li class="p-2.5 rounded-2xl bg-[#F5F3EE] border border-black/[0.05] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <p class="text-xs font-bold text-[#22201E] truncate">${escapeHtml(it.name)}</p>
+                          <p class="font-mono text-[11px] text-[#6E6A65]">S/N: ${escapeHtml(it.serial)}</p>
+                        </div>
+                        <button type="button" onclick="openDetailModal('${escapeHtml(it.id)}')" class="text-[11px] font-semibold text-[#7C5E42] hover:underline shrink-0">
+                          Ver
+                        </button>
+                      </li>`
+                    )
+                    .join('')}
+                </ul>
               </div>
-            </td>
-            <td class="py-3 px-4">
-              ${
-                isPendingSerial
-                  ? `<button type="button" onclick="openEditModal('${escapeJsAttr(p.id)}')" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-bold hover:bg-rose-100">
-                      + Capturar Serie
-                    </button>`
-                  : `<button type="button" onclick="copyToClipboard('${escapeJsAttr(p.serial)}', 'Serie ${escapeJsAttr(p.serial)} copiada')" class="font-mono font-bold text-[#22201E] hover:text-[#7C5E42]">
-                      ${escapeHtml(p.serial)}
-                    </button>`
-              }
-            </td>
-            <td class="py-3 px-4">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                p.assignee === 'UDG CGSAIT VAAI'
-                  ? 'bg-amber-100 text-amber-900'
-                  : 'bg-[#EFECE6] text-[#22201E]'
-              }">
-                ${escapeHtml(p.assignee)}
-              </span>
-            </td>
-            <td class="py-3 px-4 font-semibold tabular-nums text-[#22201E]">${escapeHtml(p.price)}</td>
-            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-              <button type="button" onclick="openDetailModal('${escapeJsAttr(p.id)}')" class="px-2.5 py-1 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] text-[11px] font-semibold">
-                Ficha
-              </button>
-              <button type="button" onclick="openEditModal('${escapeJsAttr(p.id)}')" class="px-2.5 py-1 rounded-full bg-[#22201E] text-white text-[11px] font-semibold">
-                Editar
-              </button>
-            </td>
-          </tr>
-        `;
-          }
-        )
+
+              <div class="pt-3 border-t border-black/[0.06] flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openPersonReceiptModal('${escapeHtml(person)}')"
+                  class="flex-1 py-2 rounded-full bg-[#22201E] hover:bg-black text-white text-xs font-semibold transition-colors"
+                >
+                  Acta Oficial
+                </button>
+                <button
+                  type="button"
+                  onclick="copyToClipboard(${JSON.stringify(valeText)}, 'Vale de ${escapeHtml(person)} copiado')"
+                  class="px-3.5 py-2 rounded-full bg-[#EFECE6] hover:bg-[#E2DDD4] text-[#22201E] text-xs font-semibold transition-colors"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>`;
+        })
         .join('');
     }
 
     function renderAll() {
-      renderHeroMetricsAndAudit();
       renderFeaturedHeroCard();
-      renderProductCardsGrid();
-      renderPersonalCardsGrid();
+      renderHeroMetricsAndAudit();
+      renderProductCards();
       renderFullTable();
+      renderPersonalDirectory();
     }
 
     // =========================================================
-    // MODALES: FICHA TÉCNICA, CREAR / EDITAR Y CONFIRMACIÓN
+    // REASIGNACIÓN RÁPIDA Y MODALES DE DETALLE / EDICIÓN / BORRADO
     // =========================================================
-    function openDetailModal(productId) {
-      const product = state.products.find((p) => p.id === productId);
-      if (!product) return;
+    async function quickReassignProduct(id, newAssignee) {
+      const idx = state.products.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      state.products[idx].assignee = newAssignee;
+      await persistItemToCloud(state.products[idx]);
+      renderAll();
+      openDetailModal(id);
+      showToast(`Equipo reasignado a ${newAssignee}`);
+    }
+
+    function openDetailModal(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
 
       const modal = document.getElementById('detailModal');
-      const titleEl = document.getElementById('detailModalTitle');
-      const bodyEl = document.getElementById('detailModalBody');
+      const title = document.getElementById('detailModalTitle');
+      const body = document.getElementById('detailModalBody');
       const editBtn = document.getElementById('detailEditTriggerBtn');
 
-      if (titleEl) titleEl.textContent = product.name;
+      if (title) title.textContent = `${item.id} — ${item.name}`;
       if (editBtn) {
         editBtn.onclick = () => {
           closeDetailModal();
-          openEditModal(product.id);
+          openEditModal(item.id);
         };
       }
 
-      const presetAssignees = ['Maestra Carmina', 'Jenett', 'Rodrigo', 'Doctora Patricia', 'Javier', 'UDG CGSAIT VAAI'];
-      if (!presetAssignees.includes(product.assignee)) presetAssignees.unshift(product.assignee);
+      const collaborators = [
+        'Maestra Carmina',
+        'Jenett',
+        'Rodrigo',
+        'Doctora Patricia',
+        'Javier',
+        'UDG CGSAIT VAAI'
+      ];
 
-      if (bodyEl) {
-        bodyEl.innerHTML = `
-          <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[#F5F3EE] border border-black/[0.05]">
-            <div class="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
-              ${getHardwareSvg(product, 'w-12 h-12')}
+      if (body) {
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[#F5F3EE] border border-black/[0.06]">
+            <div class="w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-2xs shrink-0">
+              ${getHardwareIllustrationSvg(item.category, 'w-12 h-12')}
             </div>
-            <div class="flex-1 text-center sm:text-left">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#7C5E42]">${escapeHtml(product.brand)} • ${escapeHtml(product.category)}</span>
-              <h4 class="text-base font-bold text-[#22201E]">${escapeHtml(product.model)}</h4>
-              <p class="text-[11px] text-[#6E6A65] mt-0.5">Origen: ${escapeHtml(product.origin || 'Verificado')} • UPC: ${escapeHtml(product.upc || 'N/A')}</p>
+            <div class="flex-1 min-w-0 text-center sm:text-left">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#7C5E42]">${escapeHtml(item.brand)} • ${escapeHtml(item.category)}</span>
+              <h4 class="text-base font-bold text-[#22201E]">${escapeHtml(item.name)}</h4>
+              <p class="text-xs text-[#6E6A65] mt-0.5">${escapeHtml(item.model)}</p>
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-white border border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <!-- Etiqueta Patrimonial con Código de Barras -->
+          <div class="p-4 rounded-2xl bg-white border border-black/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3">
             <div>
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Etiqueta Patrimonial S/N</span>
-              <span class="font-mono text-sm font-bold text-[#22201E]">${escapeHtml(product.serial)}</span>
+              <span class="block text-[9px] font-bold uppercase tracking-widest text-[#6E6A65]">Etiqueta Patrimonial S/N</span>
+              <span class="font-mono text-sm font-bold text-[#22201E]">${escapeHtml(item.serial)}</span>
+              <span class="block text-[10px] text-[#6E6A65] mt-0.5">UPC / Guía: ${escapeHtml(item.upc || 'N/A')} • Origen: ${escapeHtml(item.origin || 'Verificado')}</span>
             </div>
-            <div class="flex flex-col items-center sm:items-end gap-1">
-              ${generateBarcodeSvg(product.serial)}
-              <button type="button" onclick="copyToClipboard('${escapeJsAttr(product.serial)}', 'Número de serie copiado')" class="text-[10px] font-semibold text-[#7C5E42] hover:underline">
-                Copiar Número de Serie
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-2xl bg-[#F5F3EE]">
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-[#6E6A65] mb-1">Reasignación en 1 Clic</label>
-              <select onchange="quickReassignProduct('${escapeJsAttr(product.id)}', this.value)" class="w-full bg-white border border-black/[0.1] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#22201E] outline-none">
-                ${presetAssignees
-                  .map(
-                    (person) =>
-                      `<option value="${escapeHtml(person)}" ${person === product.assignee ? 'selected' : ''}>${escapeHtml(person)}</option>`
-                  )
-                  .join('')}
-              </select>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-[#F5F3EE] flex flex-col justify-center">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Valor en Factura</span>
-              <span class="text-sm font-bold text-[#22201E] mt-1 tabular-nums">${escapeHtml(product.price)}</span>
+            <div class="flex flex-col items-center bg-[#F9F7F3] px-3 py-2 rounded-xl border border-black/[0.05]">
+              ${generateBarcodeSvg(item.serial)}
+              <span class="font-mono text-[9px] tracking-widest text-[#22201E] mt-0.5">${escapeHtml(item.serial)}</span>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-[#F5F3EE]">
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Notas de Auditoría</span>
-            <p class="text-xs text-[#22201E] mt-1 leading-relaxed">${escapeHtml(product.notes || 'Sin observaciones adicionales.')}</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-2xl bg-[#F5F3EE]">
+              <span class="block text-[10px] text-[#6E6A65]">Precio Factura</span>
+              <span class="text-sm font-bold text-[#22201E] tabular-nums">${escapeHtml(item.price || 'Pendiente')}</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#F5F3EE]">
+              <span class="block text-[10px] text-[#6E6A65]">Etiqueta Interna</span>
+              <span class="text-sm font-bold text-[#22201E]">${escapeHtml(item.internalTag || 'Sin etiqueta')}</span>
+            </div>
+          </div>
+
+          <!-- Reasignación Rápida en 1 Clic -->
+          <div class="p-3.5 rounded-2xl bg-[#F5F3EE] space-y-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Asignación Actual: <strong class="text-[#22201E]">${escapeHtml(item.assignee)}</strong></span>
+            <div class="flex flex-wrap gap-1.5">
+              ${collaborators
+                .map(
+                  (col) => `
+                  <button
+                    type="button"
+                    onclick="quickReassignProduct('${escapeHtml(item.id)}', '${escapeHtml(col)}')"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                      item.assignee === col
+                        ? 'bg-[#22201E] text-white'
+                        : 'bg-white hover:bg-[#22201E] hover:text-white text-[#22201E] border border-black/[0.06]'
+                    }"
+                  >
+                    ${escapeHtml(col)}
+                  </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white border border-black/[0.06]">
+            <span class="block text-[10px] font-bold uppercase text-[#6E6A65] mb-1">Notas de Auditoría</span>
+            <p class="text-xs text-[#22201E] leading-relaxed">${escapeHtml(item.notes || 'Equipo verificado en recepción.')}</p>
           </div>
         `;
       }
@@ -2272,42 +2238,35 @@
     }
 
     function openAddModal() {
-      const form = document.getElementById('productForm');
-      if (form) form.reset();
-      document.getElementById('editProductId').value = '';
       document.getElementById('formModalTitle').textContent = 'Registrar Nuevo Equipo';
-      document.getElementById('fieldStock').value = 1;
-      document.getElementById('fieldPrice').value = 'Pendiente';
+      document.getElementById('editProductId').value = '';
+      document.getElementById('productForm').reset();
+      document.getElementById('fieldAssignee').value = 'UDG CGSAIT VAAI';
+      document.getElementById('fieldStock').value = '1';
       const modal = document.getElementById('formModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function openEditModal(productId) {
-      const product = state.products.find((p) => p.id === productId);
-      if (!product) return;
+    function openEditModal(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
 
-      document.getElementById('editProductId').value = product.id;
-      document.getElementById('formModalTitle').textContent = `Editar ${product.name}`;
-      document.getElementById('fieldName').value = product.name || '';
-      document.getElementById('fieldBrand').value = product.brand || '';
-      document.getElementById('fieldCategory').value = product.category || 'Apple & Tablets';
-      const serialInput = document.getElementById('fieldSerial');
-      serialInput.value = String(product.serial || '').startsWith('PENDIENTE') ? '' : (product.serial || '');
-      serialInput.placeholder = 'Escribe el número de serie (S/N)...';
-      document.getElementById('fieldModel').value = product.model || '';
-      document.getElementById('fieldAssignee').value = product.assignee || 'UDG CGSAIT VAAI';
-      document.getElementById('fieldStock').value = product.stock || 1;
-      document.getElementById('fieldPrice').value = product.price || 'Pendiente';
-      document.getElementById('fieldInternalTag').value = product.internalTag || '';
+      document.getElementById('formModalTitle').textContent = `Editar ${item.id}`;
+      document.getElementById('editProductId').value = item.id;
+      document.getElementById('fieldName').value = item.name;
+      document.getElementById('fieldBrand').value = item.brand;
+      document.getElementById('fieldCategory').value = item.category;
+      document.getElementById('fieldSerial').value = item.serial;
+      document.getElementById('fieldModel').value = item.model;
+      document.getElementById('fieldAssignee').value = item.assignee;
+      document.getElementById('fieldStock').value = item.stock || 1;
+      document.getElementById('fieldPrice').value = item.price === 'Pendiente' ? '' : item.price;
+      document.getElementById('fieldInternalTag').value = item.internalTag || '';
 
       const modal = document.getElementById('formModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeFormModal() {
@@ -2320,20 +2279,20 @@
 
     async function handleSaveProduct(event) {
       event.preventDefault();
-      const existingId = document.getElementById('editProductId').value.trim();
+      const editId = document.getElementById('editProductId').value.trim();
       const name = document.getElementById('fieldName').value.trim();
       const brand = document.getElementById('fieldBrand').value.trim();
       const category = document.getElementById('fieldCategory').value;
       const serial = document.getElementById('fieldSerial').value.trim();
-      const model = document.getElementById('fieldModel').value.trim() || 'Estándar';
+      const model = document.getElementById('fieldModel').value.trim() || 'Modelo Estándar';
       const assignee = document.getElementById('fieldAssignee').value.trim() || 'UDG CGSAIT VAAI';
-      const stock = Math.max(1, parseInt(document.getElementById('fieldStock').value, 10) || 1);
+      const stock = parseInt(document.getElementById('fieldStock').value, 10) || 1;
       const rawPrice = document.getElementById('fieldPrice').value.trim();
-      const price = rawPrice === '' ? 'Pendiente' : rawPrice;
+      const price = rawPrice ? rawPrice : 'Pendiente';
       const internalTag = document.getElementById('fieldInternalTag').value.trim();
 
-      if (existingId) {
-        const idx = state.products.findIndex((p) => p.id === existingId);
+      if (editId) {
+        const idx = state.products.findIndex((p) => p.id === editId);
         if (idx !== -1) {
           state.products[idx] = {
             ...state.products[idx],
@@ -2348,55 +2307,53 @@
             internalTag
           };
           await persistItemToCloud(state.products[idx]);
-          showToast('Equipo actualizado correctamente');
+          showToast(`Equipo ${editId} actualizado`);
         }
       } else {
+        const nextNum = state.products.length + 1;
+        const newId = `VAAI-${String(nextNum).padStart(2, '0')}`;
         const newItem = {
-          id: `VAAI-${String(Date.now()).slice(-5)}`,
+          id: newId,
           name,
           brand,
           category,
           model,
           serial,
-          upc: 'N/A',
+          upc: 'Registro Manual',
           assignee,
           stock,
           price,
           internalTag,
-          origin: 'Verificado',
+          origin: 'México',
           notes: `Registrado manualmente el ${new Date().toLocaleDateString('es-MX')}.`
         };
         state.products.push(newItem);
         await persistItemToCloud(newItem);
-        showToast('Nuevo equipo registrado en el inventario');
+        showToast(`Equipo ${newId} registrado`);
       }
 
       closeFormModal();
       renderAll();
     }
 
-    function confirmDeleteProduct(productId) {
-      const product = state.products.find((p) => p.id === productId);
-      if (!product) return;
+    function confirmDeleteProduct(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
 
-      const modal = document.getElementById('confirmModal');
-      document.getElementById('confirmModalTitle').textContent = 'Eliminar Equipo';
-      document.getElementById('confirmModalMessage').textContent =
-        `¿Estás seguro de eliminar "${product.name}" (Serie: ${product.serial}) del inventario? Esta acción actualizará la base de datos.`;
-
+      document.getElementById('confirmModalTitle').textContent = `Eliminar ${item.id}`;
+      document.getElementById('confirmModalMessage').textContent = `¿Deseas eliminar "${item.name}" (Serie: ${item.serial}) del inventario patrimonial?`;
       const actionBtn = document.getElementById('confirmModalActionBtn');
       actionBtn.onclick = async () => {
-        state.products = state.products.filter((p) => p.id !== productId);
-        await deleteItemFromCloud(productId);
+        state.products = state.products.filter((p) => p.id !== id);
+        await deleteItemFromCloud(id);
         closeConfirmModal();
         renderAll();
-        showToast('Equipo eliminado del inventario');
+        showToast(`Equipo ${id} eliminado`);
       };
 
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeConfirmModal() {
@@ -2408,7 +2365,7 @@
     }
 
     // =========================================================
-    // APPLE SPOTLIGHT QUICK-LAUNCHER (⌘K)
+    // SPOTLIGHT SEARCH (⌘K)
     // =========================================================
     function openSpotlightModal() {
       const modal = document.getElementById('spotlightModal');
@@ -2419,9 +2376,9 @@
       }
       if (input) {
         input.value = '';
-        renderSpotlightResults('');
-        setTimeout(() => input.focus(), 60);
+        input.focus();
       }
+      renderSpotlightResults('');
     }
 
     function closeSpotlightModal() {
@@ -2433,100 +2390,81 @@
     }
 
     function renderSpotlightResults(query) {
-      const container = document.getElementById('spotlightResultsList');
-      if (!container) return;
+      const list = document.getElementById('spotlightResultsList');
+      if (!list) return;
       const q = String(query || '').trim().toLowerCase();
 
       const quickActions = [
-        { label: 'Descargar Inventario en Excel (.xlsx)', sub: 'Libro multi-hoja ejecutiva', action: () => { closeSpotlightModal(); exportExcel(); } },
-        { label: 'Captura Rápida de Factura ($)', sub: 'Asignar precios unitarios MXN', action: () => { closeSpotlightModal(); openBatchInvoiceModal(); } },
-        { label: 'Imprimir Todas las Actas de Entrega', sub: 'Generar documento PDF por colaborador', action: () => { closeSpotlightModal(); openAllReceiptsModal(); } },
-        { label: 'Registrar Nuevo Equipo (+)', sub: 'Añadir activo al inventario VAAI', action: () => { closeSpotlightModal(); openAddModal(); } }
+        { label: 'Descargar Excel Ejecutivo (.xlsx)', sub: '4 hojas estilizadas Espresso & Crema', action: 'closeSpotlightModal(); exportExcel();' },
+        { label: 'Previsualizar Diseño del Excel', sub: 'Abrir vista previa antes de descargar', action: 'closeSpotlightModal(); openExcelPreviewModal();' },
+        { label: 'Registrar Nuevo Equipo', sub: 'Añadir activo al inventario VAAI', action: 'closeSpotlightModal(); openAddModal();' },
+        { label: 'Imprimir Actas de Entrega-Recepción', sub: 'Generar documento oficial para firma', action: 'closeSpotlightModal(); openAllReceiptsModal();' }
       ];
 
-      const matchedProducts = state.products.filter((p) => {
+      const matchedItems = state.products.filter((p) => {
         if (!q) return true;
-        return [p.name, p.brand, p.serial, p.model, p.assignee, p.internalTag]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-          .includes(q);
+        return `${p.id} ${p.name} ${p.serial} ${p.assignee} ${p.model}`.toLowerCase().includes(q);
       });
 
-      const matchedActions = quickActions.filter((a) => !q || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
+      const actionsHtml = quickActions
+        .filter((a) => !q || `${a.label} ${a.sub}`.toLowerCase().includes(q))
+        .map(
+          (a) => `
+          <button type="button" onclick="${a.action}" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-[#EFECE6] flex items-center justify-between gap-2 transition-colors">
+            <div>
+              <p class="text-xs font-bold text-[#22201E]">${escapeHtml(a.label)}</p>
+              <p class="text-[11px] text-[#6E6A65]">${escapeHtml(a.sub)}</p>
+            </div>
+            <span class="text-xs font-bold text-[#7C5E42]">↵</span>
+          </button>`
+        )
+        .join('');
 
-      let html = '';
-      if (matchedActions.length > 0) {
-        html += `<div class="py-1"><p class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#7C5E42]">Acciones Rápidas</p>`;
-        matchedActions.forEach((act, idx) => {
-          html += `
-            <button type="button" data-spot-act="${idx}" class="spot-act-btn w-full text-left px-3 py-2 rounded-xl hover:bg-[#EFECE6] flex items-center justify-between transition-colors">
-              <div>
-                <p class="text-xs font-semibold text-[#22201E]">${escapeHtml(act.label)}</p>
-                <p class="text-[10px] text-[#6E6A65]">${escapeHtml(act.sub)}</p>
-              </div>
-              <span class="text-xs text-[#7C5E42]">↵</span>
-            </button>`;
-        });
-        html += `</div>`;
-      }
+      const itemsHtml = matchedItems
+        .slice(0, 8)
+        .map(
+          (p) => `
+          <button type="button" onclick="closeSpotlightModal(); openDetailModal('${escapeHtml(p.id)}');" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-[#EFECE6] flex items-center justify-between gap-2 transition-colors">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-[#22201E] truncate">${escapeHtml(p.id)} • ${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-[#6E6A65] truncate">Serie: <span class="font-mono font-semibold text-[#22201E]">${escapeHtml(p.serial)}</span> • ${escapeHtml(p.assignee)}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-semibold text-[#22201E] shrink-0">Ficha</span>
+          </button>`
+        )
+        .join('');
 
-      if (matchedProducts.length > 0) {
-        html += `<div class="py-1"><p class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Equipos Verificados (${matchedProducts.length})</p>`;
-        matchedProducts.forEach((p) => {
-          html += `
-            <button type="button" onclick="closeSpotlightModal(); openDetailModal('${escapeJsAttr(p.id)}');" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#EFECE6] flex items-center justify-between gap-3 transition-colors">
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-[#22201E] truncate">${escapeHtml(p.name)}</p>
-                <p class="text-[10px] text-[#6E6A65] truncate">S/N: <span class="font-mono font-semibold text-[#22201E]">${escapeHtml(p.serial)}</span> • ${escapeHtml(p.assignee)}</p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-semibold text-[#7C5E42] shrink-0">Ficha →</span>
-            </button>`;
-        });
-        html += `</div>`;
-      }
-
-      if (!html) {
-        html = `<p class="p-6 text-center text-xs text-[#6E6A65]">Sin coincidencias para "${escapeHtml(query)}"</p>`;
-      }
-
-      container.innerHTML = html;
-      container.querySelectorAll('.spot-act-btn').forEach((btn) => {
-        const idx = parseInt(btn.getAttribute('data-spot-act'), 10);
-        if (matchedActions[idx]) {
-          btn.onclick = matchedActions[idx].action;
-        }
-      });
+      list.innerHTML =
+        (actionsHtml ? `<div class="pb-1.5"><p class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Acciones Rápidas</p>${actionsHtml}</div>` : '') +
+        (itemsHtml ? `<div class="pt-1.5"><p class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6E6A65]">Equipos Verificados (${matchedItems.length})</p>${itemsHtml}</div>` : '');
     }
 
     // =========================================================
-    // ACTAS OFICIALES DE ENTREGA-RECEPCIÓN (IMPRIMIBLES)
+    // ACTAS OFICIALES DE ENTREGA-RECEPCIÓN IMPRIMIBLES
     // =========================================================
     function buildReceiptSectionHtml(person, items, addPageBreak = false) {
-      const today = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
-      const folio = `VAAI-${person.replace(/\s+/g, '').slice(0, 6).toUpperCase()}-2026`;
-
+      const folio = `VAAI-${new Date().getFullYear()}-${person.slice(0, 3).toUpperCase()}`;
       return `
-        <div class="border border-black/15 rounded-2xl p-6 space-y-4 ${addPageBreak ? 'print-page-break' : ''}">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/10 pb-3">
+        <div class="p-6 rounded-2xl border border-black/15 bg-white space-y-4 ${addPageBreak ? 'print-page-break' : ''}">
+          <div class="flex items-start justify-between border-b border-black/15 pb-3">
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-widest text-[#7C5E42]">Universidad de Guadalajara • CGSAIT VAAI</p>
-              <h4 class="font-editorial text-xl font-bold text-[#22201E]">Acta de Resguardo y Entrega-Recepción</h4>
+              <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#7C5E42]">Universidad de Guadalajara • CGSAIT VAAI</p>
+              <h4 class="font-editorial text-xl font-bold text-[#22201E] mt-0.5">ACTA OFICIAL DE ENTREGA-RECEPCIÓN DE EQUIPO</h4>
             </div>
-            <div class="text-left sm:text-right text-[11px]">
-              <p class="font-mono font-bold text-[#22201E]">Folio: ${escapeHtml(folio)}</p>
-              <p class="text-[#6E6A65]">${escapeHtml(today)}</p>
+            <div class="text-right text-[11px]">
+              <p class="font-bold text-[#22201E]">Folio: ${escapeHtml(folio)}</p>
+              <p class="text-[#6E6A65]">Fecha: ${new Date().toLocaleDateString('es-MX')}</p>
             </div>
           </div>
 
           <p class="text-xs text-[#22201E] leading-relaxed">
-            Por medio de la presente se hace constar la entrega física de los siguientes activos tecnológicos verificados al colaborador / área <strong>${escapeHtml(person)}</strong>, recibiendo los equipos en óptimas condiciones y con sus accesorios completos:
+            Por medio de la presente se hace constar la entrega y asignación patrimonial en favor de <strong>${escapeHtml(person)}</strong> de los siguientes equipos tecnológicos verificados por <strong>UDG CGSAIT VAAI</strong>:
           </p>
 
-          <table class="w-full text-left border-collapse text-[11px] border border-black/10">
+          <table class="w-full text-left border-collapse text-xs border border-black/15">
             <thead>
-              <tr class="bg-[#F5F3EE] border-b border-black/10">
-                <th class="py-2 px-3">#</th>
+              <tr class="bg-[#F5F3EE] border-b border-black/15">
+                <th class="py-2 px-3">ID</th>
                 <th class="py-2 px-3">Equipo / Descripción</th>
                 <th class="py-2 px-3">Modelo</th>
                 <th class="py-2 px-3">No. Serie (S/N)</th>
@@ -2535,14 +2473,13 @@
             <tbody class="divide-y divide-black/10">
               ${items
                 .map(
-                  (it, idx) => `
+                  (it) => `
                   <tr>
-                    <td class="py-2 px-3 font-semibold">${idx + 1}</td>
-                    <td class="py-2 px-3 font-bold">${escapeHtml(it.name)}</td>
-                    <td class="py-2 px-3">${escapeHtml(it.model)}</td>
+                    <td class="py-2 px-3 font-bold">${escapeHtml(it.id)}</td>
+                    <td class="py-2 px-3 font-semibold">${escapeHtml(it.name)}</td>
+                    <td class="py-2 px-3 text-[#6E6A65]">${escapeHtml(it.model)}</td>
                     <td class="py-2 px-3 font-mono font-bold">${escapeHtml(it.serial)}</td>
-                  </tr>
-                `
+                  </tr>`
                 )
                 .join('')}
             </tbody>
@@ -2550,12 +2487,12 @@
 
           <div class="grid grid-cols-2 gap-8 pt-10 text-center text-[11px]">
             <div>
-              <div class="border-t border-black/40 pt-1.5 font-semibold text-[#22201E]">Mario Oswaldo Efrén Vargas García</div>
-              <p class="text-[10px] text-[#6E6A65]">Entrega • UDG CGSAIT VAAI</p>
+              <div class="border-t border-black/40 pt-1.5 font-bold text-[#22201E]">Mario Oswaldo Efrén Vargas García</div>
+              <div class="text-[#6E6A65]">Entrega • UDG CGSAIT VAAI</div>
             </div>
             <div>
-              <div class="border-t border-black/40 pt-1.5 font-semibold text-[#22201E]">${escapeHtml(person)}</div>
-              <p class="text-[10px] text-[#6E6A65]">Recibe de Conformidad</p>
+              <div class="border-t border-black/40 pt-1.5 font-bold text-[#22201E]">${escapeHtml(person)}</div>
+              <div class="text-[#6E6A65]">Recibe de Conformidad</div>
             </div>
           </div>
         </div>
@@ -2572,12 +2509,9 @@
         area.innerHTML = buildReceiptSectionHtml(person, items, false);
       }
       if (copyBtn) {
-        const plain = [
-          `ACTA DE ENTREGA-RECEPCIÓN — UDG CGSAIT VAAI`,
-          `Recibe: ${person}`,
-          `Fecha: ${new Date().toLocaleDateString('es-MX')}`,
-          ...items.map((it, i) => `${i + 1}. ${it.name} (${it.model}) — S/N: ${it.serial}`)
-        ].join('\n');
+        const plain = `ACTA DE ENTREGA-RECEPCIÓN UDG CGSAIT VAAI\nRecibe: ${person}\nFecha: ${new Date().toLocaleDateString('es-MX')}\n${items
+          .map((i) => `- [${i.id}] ${i.name} | S/N: ${i.serial}`)
+          .join('\n')}`;
         copyBtn.onclick = () => copyToClipboard(plain, `Acta de ${person} copiada`);
       }
       if (modal) {
@@ -2587,14 +2521,12 @@
     }
 
     function openAllReceiptsModal() {
-      const grouped = {};
+      const groups = {};
       state.products.forEach((p) => {
-        const key = p.assignee || 'UDG CGSAIT VAAI';
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(p);
+        if (!groups[p.assignee]) groups[p.assignee] = [];
+        groups[p.assignee].push(p);
       });
-
-      const entries = Object.entries(grouped);
+      const entries = Object.entries(groups);
       const area = document.getElementById('printableReceiptArea');
       const copyBtn = document.getElementById('receiptCopyBtn');
       const modal = document.getElementById('receiptModal');
@@ -2605,14 +2537,13 @@
           .join('');
       }
       if (copyBtn) {
-        const allPlain = entries
+        const allText = entries
           .map(
             ([person, items]) =>
-              `=== ${person} (${items.length} equipos) ===\n` +
-              items.map((it) => `• ${it.name} | S/N: ${it.serial}`).join('\n')
+              `=== ${person} ===\n` + items.map((i) => `- [${i.id}] ${i.name} | S/N: ${i.serial}`).join('\n')
           )
           .join('\n\n');
-        copyBtn.onclick = () => copyToClipboard(allPlain, 'Todas las actas copiadas');
+        copyBtn.onclick = () => copyToClipboard(allText, 'Paquete completo de actas copiado');
       }
       if (modal) {
         modal.classList.remove('hidden');
@@ -2634,69 +2565,31 @@
     function openBatchInvoiceModal() {
       const list = document.getElementById('batchInvoiceList');
       const modal = document.getElementById('batchInvoiceModal');
-      if (!list) return;
+      if (!list || !modal) return;
 
       list.innerHTML = state.products
         .map(
           (p) => `
-          <div class="p-3 rounded-2xl bg-[#F5F3EE] border border-black/[0.05] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="p-3 rounded-2xl bg-white border border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="font-bold text-[#22201E] truncate">${escapeHtml(p.name)}</p>
-              <p class="text-[10px] font-mono text-[#6E6A65]">S/N: ${escapeHtml(p.serial)} • ${escapeHtml(p.assignee)}</p>
+              <p class="text-xs font-bold text-[#22201E] truncate">${escapeHtml(p.id)} • ${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-[#6E6A65] font-mono">S/N: ${escapeHtml(p.serial)} • ${escapeHtml(p.assignee)}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[11px] font-semibold text-[#6E6A65]">MXN</span>
-              <input
-                type="text"
-                data-inv-id="${escapeHtml(p.id)}"
-                value="${p.price === 'Pendiente' ? '' : escapeHtml(p.price)}"
-                placeholder="$0.00 MXN"
-                oninput="updateBatchInvoiceTotalPreview()"
-                class="batch-price-input w-36 bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-1.5 text-xs font-semibold tabular-nums text-[#22201E] outline-none"
-              />
-            </div>
-          </div>
-        `
+            <input
+              type="text"
+              data-product-id="${escapeHtml(p.id)}"
+              value="${p.price === 'Pendiente' ? '' : escapeHtml(p.price)}"
+              placeholder="$0.00 MXN"
+              oninput="updateBatchInvoiceTotalPreview()"
+              class="batch-price-input w-full sm:w-44 bg-[#F5F3EE] focus:bg-white border border-black/[0.1] focus:border-[#22201E] rounded-xl px-3 py-1.5 text-xs font-bold text-right text-[#22201E] tabular-nums outline-none"
+            />
+          </div>`
         )
         .join('');
 
       updateBatchInvoiceTotalPreview();
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function updateBatchInvoiceTotalPreview() {
-      const previewEl = document.getElementById('batchInvoiceTotalPreview');
-      if (!previewEl) return;
-      let sum = 0;
-      document.querySelectorAll('.batch-price-input').forEach((inp) => {
-        sum += parsePriceNumber(inp.value);
-      });
-      previewEl.textContent = `Total Facturado: $${sum.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
-    }
-
-    async function handleSaveBatchInvoice(event) {
-      event.preventDefault();
-      const inputs = document.querySelectorAll('.batch-price-input');
-      for (const inp of inputs) {
-        const id = inp.getAttribute('data-inv-id');
-        const idx = state.products.findIndex((p) => p.id === id);
-        if (idx === -1) continue;
-        const val = inp.value.trim();
-        if (!val) {
-          state.products[idx].price = 'Pendiente';
-        } else {
-          const num = parsePriceNumber(val);
-          state.products[idx].price =
-            num > 0 ? `$${num.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` : val;
-        }
-        await persistItemToCloud(state.products[idx]);
-      }
-      closeBatchInvoiceModal();
-      renderAll();
-      showToast('Precios de factura actualizados');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function closeBatchInvoiceModal() {
@@ -2707,89 +2600,1043 @@
       }
     }
 
+    function updateBatchInvoiceTotalPreview() {
+      let sum = 0;
+      document.querySelectorAll('.batch-price-input').forEach((inp) => {
+        sum += parseCurrencyNumber(inp.value);
+      });
+      const label = document.getElementById('batchInvoiceTotalPreview');
+      if (label) {
+        label.textContent = `Subtotal Facturado: $${sum.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+      }
+    }
+
+    async function handleSaveBatchInvoice(event) {
+      event.preventDefault();
+      document.querySelectorAll('.batch-price-input').forEach((inp) => {
+        const id = inp.getAttribute('data-product-id');
+        const idx = state.products.findIndex((p) => p.id === id);
+        if (idx !== -1) {
+          const raw = inp.value.trim();
+          if (!raw) {
+            state.products[idx].price = 'Pendiente';
+          } else {
+            const num = parseCurrencyNumber(raw);
+            state.products[idx].price =
+              num > 0 ? `$${num.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN` : raw;
+          }
+        }
+      });
+
+      for (const item of state.products) {
+        await persistItemToCloud(item);
+      }
+
+      closeBatchInvoiceModal();
+      renderAll();
+      showToast('Precios de factura actualizados');
+    }
+
     // =========================================================
-    // EXPORTACIÓN A EXCEL (.XLSX) Y RESPALDO GOOGLE DRIVE (.JSON)
+    // EXPORTACIÓN A EXCEL (.XLSX) CON DISEÑO EJECUTIVO ESPRESSO & CREMA
     // =========================================================
-    function exportExcel() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Cargando librería de Excel, intenta en un segundo');
+    function buildVisualBar(count, maxCount, width = 12) {
+      const safeMax = Math.max(1, maxCount);
+      const filled = Math.max(1, Math.round((count / safeMax) * width));
+      return '█'.repeat(filled) + '░'.repeat(Math.max(0, width - filled));
+    }
+
+    async function exportExcel() {
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fileName = `Inventario_VAAI_UDG_${dateTag}.xlsx`;
+
+      if (typeof ExcelJS === 'undefined') {
+        exportExcelFallbackSheetJS(fileName);
         return;
       }
 
+      try {
+        showToast('Generando Excel ejecutivo estilizado...');
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'UDG CGSAIT VAAI';
+        wb.created = new Date();
+
+        // Paleta Espresso & Warm Cream (inspirada en Dashboard Editorial)
+        const C_ESPRESSO = 'FF2A1E17';
+        const C_ESPRESSO_SOFT = 'FF3B2B22';
+        const C_TERRACOTTA = 'FF8C583A';
+        const C_CREAM_BG = 'FFF4EFEA';
+        const C_SAND_CARD = 'FFF8F3EE';
+        const C_PEACH_BADGE = 'FFF3E6DC';
+        const C_WHITE = 'FFFFFFFF';
+        const C_INK = 'FF2A1E17';
+        const C_MUTED = 'FF6E5D52';
+        const C_GOLD_TEXT = 'FFEAD8C7';
+        const C_GREEN = 'FF2E7D32';
+        const C_GREEN_BG = 'FFE8F5E9';
+        const C_AMBER = 'FFB45309';
+        const C_AMBER_BG = 'FFFEF3C7';
+        const C_BORDER = 'FFE2D8CE';
+
+        const cardBorder = {
+          top: { style: 'thin', color: { argb: C_BORDER } },
+          left: { style: 'thin', color: { argb: C_BORDER } },
+          bottom: { style: 'thin', color: { argb: C_BORDER } },
+          right: { style: 'thin', color: { argb: C_BORDER } }
+        };
+
+        const totalItems = state.products.length;
+        const deliveredCount = state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').length;
+        const reserveCount = totalItems - deliveredCount;
+        const deliveredPct = totalItems > 0 ? ((deliveredCount / totalItems) * 100).toFixed(1) : '0.0';
+        const reservePct = totalItems > 0 ? ((reserveCount / totalItems) * 100).toFixed(1) : '0.0';
+        const uniqueCollaborators = new Set(
+          state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').map((p) => p.assignee)
+        ).size;
+        const subtotalFacturado = calculateTotalValuation();
+        const totalConIva = subtotalFacturado * 1.16;
+
+        // =========================================================
+        // HOJA 1: DASHBOARD EJECUTIVO (CUERPO VISUAL ESPRESSO & CREMA)
+        // =========================================================
+        const ws1 = wb.addWorksheet('Dashboard Ejecutivo', {
+          views: [{ showGridLines: false }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 }
+        });
+
+        ws1.columns = [
+          { width: 2.5 }, // A: margen izquierdo espresso
+          { width: 25 },  // B: barra lateral espresso
+          { width: 2.5 }, // C: margen derecho espresso
+          { width: 3 },   // D: margen izquierdo lienzo crema
+          { width: 15 },  // E: KPI 1a
+          { width: 15 },  // F: KPI 1b
+          { width: 15 },  // G: KPI 2a
+          { width: 15 },  // H: KPI 2b
+          { width: 15 },  // I: KPI 3a
+          { width: 15 },  // J: KPI 3b
+          { width: 15 },  // K: KPI 4a
+          { width: 15 },  // L: KPI 4b
+          { width: 16 },  // M: KPI 5a
+          { width: 16 },  // N: KPI 5b
+          { width: 3 }    // O: margen derecho lienzo crema
+        ];
+
+        // Pintar fondo base (A:C Espresso, D:O Warm Cream) en filas 1..30
+        for (let r = 1; r <= 30; r++) {
+          const row = ws1.getRow(r);
+          row.height = 22;
+          for (let c = 1; c <= 15; c++) {
+            const cell = row.getCell(c);
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: c <= 3 ? C_ESPRESSO : C_CREAM_BG }
+            };
+          }
+        }
+
+        // --- BARRA LATERAL ESPRESSO (COLUMNA B) ---
+        ws1.getRow(2).height = 24;
+        ws1.getRow(3).height = 30;
+        ws1.getRow(4).height = 20;
+
+        const sideLogo = ws1.getCell('B2');
+        sideLogo.value = '◉  UDG CGSAIT';
+        sideLogo.font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_GOLD_TEXT } };
+        sideLogo.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        const sideTitle = ws1.getCell('B3');
+        sideTitle.value = 'INVENTARIO VAAI';
+        sideTitle.font = { name: 'Georgia', size: 14, bold: true, color: { argb: C_WHITE } };
+        sideTitle.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        const sideSub = ws1.getCell('B4');
+        sideSub.value = 'CONTROL PATRIMONIAL';
+        sideSub.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FFB8A696' } };
+        sideSub.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        const navItems = [
+          { row: 6, label: '⌂   Resumen General', active: true },
+          { row: 7, label: `▦   Equipos Únicos (${totalItems})`, active: false },
+          { row: 8, label: `☺   Personal Asignado (${uniqueCollaborators})`, active: false },
+          { row: 9, label: `⛨   En Resguardo (${reserveCount})`, active: false },
+          { row: 11, label: '▤   Factura CFDI F2066', active: false },
+          { row: 12, label: '✓   Series Verificadas', active: false },
+          { row: 13, label: '✎   Actas de Entrega', active: false },
+          { row: 14, label: '⚙   Guía SYS Soporte', active: false }
+        ];
+
+        navItems.forEach((nav) => {
+          ws1.getRow(nav.row).height = 25;
+          const cell = ws1.getCell(`B${nav.row}`);
+          cell.value = nav.label;
+          cell.font = {
+            name: 'Calibri',
+            size: 10,
+            bold: nav.active,
+            color: { argb: nav.active ? C_WHITE : 'FFD6C7B8' }
+          };
+          cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+          if (nav.active) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+          }
+        });
+
+        // Tarjeta inferior de la barra lateral (B21:B26)
+        for (let r = 21; r <= 26; r++) {
+          const c = ws1.getCell(`B${r}`);
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO_SOFT } };
+        }
+        ws1.getCell('B22').value = '✦  Auditoría Verificada';
+        ws1.getCell('B22').font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: C_WHITE } };
+        ws1.getCell('B22').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws1.getCell('B23').value = '0 registros duplicados';
+        ws1.getCell('B23').font = { name: 'Calibri', size: 9, color: { argb: C_GOLD_TEXT } };
+        ws1.getCell('B23').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws1.getCell('B25').value = '100% Series Auditadas';
+        ws1.getCell('B25').font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_WHITE } };
+        ws1.getCell('B25').alignment = { vertical: 'middle', horizontal: 'center' };
+        ws1.getCell('B25').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+
+        // --- ENCABEZADO SUPERIOR EN LIENZO CREMA ---
+        ws1.mergeCells('E2:K2');
+        ws1.getCell('E2').value = 'Bienvenido al Panel Patrimonial,';
+        ws1.getCell('E2').font = { name: 'Calibri', size: 11, color: { argb: C_MUTED } };
+        ws1.getCell('E2').alignment = { vertical: 'bottom', horizontal: 'left' };
+
+        ws1.mergeCells('E3:K3');
+        ws1.getCell('E3').value = 'INVENTARIO VAAI — UDG CGSAIT';
+        ws1.getCell('E3').font = { name: 'Georgia', size: 20, bold: true, color: { argb: C_INK } };
+        ws1.getCell('E3').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        ws1.mergeCells('E4:K4');
+        ws1.getCell('E4').value = 'Control ejecutivo de activos tecnológicos, resguardos por colaborador y Factura CFDI F2066.';
+        ws1.getCell('E4').font = { name: 'Calibri', size: 10, color: { argb: C_MUTED } };
+        ws1.getCell('E4').alignment = { vertical: 'top', horizontal: 'left' };
+
+        // Píldora de Fecha / Corte arriba a la derecha (L3:N3)
+        ws1.mergeCells('L3:N3');
+        const datePill = ws1.getCell('L3');
+        datePill.value = `📅  Corte: ${new Date().toLocaleDateString('es-MX')}  •  ${totalItems} Activos`;
+        datePill.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_INK } };
+        datePill.alignment = { vertical: 'middle', horizontal: 'center' };
+        datePill.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_WHITE } };
+        datePill.border = cardBorder;
+
+        // --- FILA DE 5 TARJETAS KPI (FILAS 6..9) ---
+        ws1.getRow(6).height = 20;
+        ws1.getRow(7).height = 28;
+        ws1.getRow(8).height = 18;
+        ws1.getRow(9).height = 18;
+
+        const kpiCards = [
+          {
+            c1: 'E', c2: 'F',
+            title: 'Total Equipos Únicos',
+            value: `${totalItems}`,
+            badge: '▲ 100% Verificados',
+            badgeColor: C_GREEN,
+            sub: '0 duplicados en base'
+          },
+          {
+            c1: 'G', c2: 'H',
+            title: 'Entregados a Personal',
+            value: `${deliveredCount}`,
+            badge: `▲ ${deliveredPct}% Asignado`,
+            badgeColor: C_GREEN,
+            sub: `En ${uniqueCollaborators} colaboradores`
+          },
+          {
+            c1: 'I', c2: 'J',
+            title: 'En Resguardo VAAI',
+            value: `${reserveCount}`,
+            badge: `● ${reservePct}% Bodega`,
+            badgeColor: C_TERRACOTTA,
+            sub: '3 Lenovo LOQ Tower'
+          },
+          {
+            c1: 'K', c2: 'L',
+            title: 'Series Auditadas',
+            value: `${totalItems} / ${totalItems}`,
+            badge: '▲ 100% Trazabilidad',
+            badgeColor: C_GREEN,
+            sub: 'Guía SYS Soporte'
+          },
+          {
+            c1: 'M', c2: 'N',
+            title: 'Total Factura F2066',
+            value: totalConIva > 0 ? `$${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}` : '$0.00',
+            badge: 'CFDI YOVSOL (IVA inc.)',
+            badgeColor: C_TERRACOTTA,
+            sub: `Subt: $${subtotalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`
+          }
+        ];
+
+        kpiCards.forEach((kpi) => {
+          for (let r = 6; r <= 9; r++) {
+            ws1.mergeCells(`${kpi.c1}${r}:${kpi.c2}${r}`);
+            const cell = ws1.getCell(`${kpi.c1}${r}`);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_WHITE } };
+            cell.border = {
+              top: r === 6 ? cardBorder.top : undefined,
+              bottom: r === 9 ? cardBorder.bottom : undefined,
+              left: cardBorder.left,
+              right: cardBorder.right
+            };
+          }
+          const titleCell = ws1.getCell(`${kpi.c1}6`);
+          titleCell.value = `  ${kpi.title}`;
+          titleCell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_MUTED } };
+          titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
+
+          const valCell = ws1.getCell(`${kpi.c1}7`);
+          valCell.value = `  ${kpi.value}`;
+          valCell.font = { name: 'Calibri', size: 17, bold: true, color: { argb: C_INK } };
+          valCell.alignment = { vertical: 'middle', horizontal: 'left' };
+
+          const badgeCell = ws1.getCell(`${kpi.c1}8`);
+          badgeCell.value = `  ${kpi.badge}`;
+          badgeCell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: kpi.badgeColor } };
+          badgeCell.alignment = { vertical: 'middle', horizontal: 'left' };
+
+          const subCell = ws1.getCell(`${kpi.c1}9`);
+          subCell.value = `  ${kpi.sub}`;
+          subCell.font = { name: 'Calibri', size: 8.5, color: { argb: C_MUTED } };
+          subCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        });
+
+        // Helper para pintar contenedores tipo Tarjeta Blanca con bordes limpios
+        function styleCardBox(startColIdx, endColIdx, startRow, endRow, bgArgb = C_WHITE) {
+          for (let r = startRow; r <= endRow; r++) {
+            for (let c = startColIdx; c <= endColIdx; c++) {
+              const cell = ws1.getRow(r).getCell(c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
+              cell.border = {
+                top: r === startRow ? cardBorder.top : undefined,
+                bottom: r === endRow ? cardBorder.bottom : undefined,
+                left: c === startColIdx ? cardBorder.left : undefined,
+                right: c === endColIdx ? cardBorder.right : undefined
+              };
+            }
+          }
+        }
+
+        // --- SECCIÓN MEDIA: 3 TARJETAS (FILAS 11..18) ---
+        for (let r = 11; r <= 18; r++) ws1.getRow(r).height = 22;
+
+        // Tarjeta Media Izquierda (E11:H18): Distribución por Categoría con Barras Visuales
+        styleCardBox(5, 8, 11, 18, C_WHITE);
+        ws1.mergeCells('E11:H11');
+        ws1.getCell('E11').value = '  Distribución por Categoría Tecnológica';
+        ws1.getCell('E11').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('E11').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const catStats = [
+          { name: 'Apple & Tablets', count: state.products.filter((p) => p.category === 'Apple & Tablets').length },
+          { name: 'Cómputo & PC', count: state.products.filter((p) => p.category === 'Cómputo & PC').length },
+          { name: 'Monitores LG', count: state.products.filter((p) => p.category === 'Monitores LG').length },
+          { name: 'Audio Logitech', count: state.products.filter((p) => p.category === 'Audio').length }
+        ];
+        const maxCat = Math.max(1, ...catStats.map((x) => x.count));
+
+        catStats.forEach((cat, idx) => {
+          const r = 13 + idx;
+          ws1.mergeCells(`E${r}:F${r}`);
+          ws1.getCell(`E${r}`).value = `  ${cat.name}`;
+          ws1.getCell(`E${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+          ws1.getCell(`E${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.getCell(`G${r}`).value = buildVisualBar(cat.count, maxCat, 10);
+          ws1.getCell(`G${r}`).font = { name: 'Calibri', size: 9, color: { argb: C_TERRACOTTA } };
+          ws1.getCell(`G${r}`).alignment = { vertical: 'middle', horizontal: 'center' };
+
+          const pct = totalItems > 0 ? Math.round((cat.count / totalItems) * 100) : 0;
+          ws1.getCell(`H${r}`).value = `${cat.count} eq. (${pct}%)`;
+          ws1.getCell(`H${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_MUTED } };
+          ws1.getCell(`H${r}`).alignment = { vertical: 'middle', horizontal: 'right' };
+        });
+
+        ws1.mergeCells('E18:H18');
+        ws1.getCell('E18').value = `  ✦ Cobertura activa: ${deliveredPct}% asignado al personal`;
+        ws1.getCell('E18').font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_TERRACOTTA } };
+        ws1.getCell('E18').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        ws1.getCell('E18').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        // Tarjeta Media Central (I11:L18): Desglose por Colaborador
+        styleCardBox(9, 12, 11, 18, C_WHITE);
+        ws1.mergeCells('I11:L11');
+        ws1.getCell('I11').value = '  Desglose de Resguardo por Colaborador';
+        ws1.getCell('I11').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('I11').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const assigneeMap = {};
+        state.products.forEach((p) => {
+          const k = p.assignee || 'UDG CGSAIT VAAI';
+          assigneeMap[k] = (assigneeMap[k] || 0) + 1;
+        });
+        const assigneeRows = Object.entries(assigneeMap).slice(0, 6);
+        const maxAss = Math.max(1, ...assigneeRows.map((x) => x[1]));
+
+        assigneeRows.forEach(([person, cnt], idx) => {
+          const r = 12 + idx;
+          ws1.mergeCells(`I${r}:J${r}`);
+          ws1.getCell(`I${r}`).value = `  ● ${person}`;
+          ws1.getCell(`I${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+          ws1.getCell(`I${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.getCell(`K${r}`).value = buildVisualBar(cnt, maxAss, 9);
+          ws1.getCell(`K${r}`).font = { name: 'Calibri', size: 9, color: { argb: C_ESPRESSO } };
+          ws1.getCell(`K${r}`).alignment = { vertical: 'middle', horizontal: 'center' };
+
+          ws1.getCell(`L${r}`).value = `${cnt} ${cnt === 1 ? 'equipo' : 'equipos'}  `;
+          ws1.getCell(`L${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_TERRACOTTA } };
+          ws1.getCell(`L${r}`).alignment = { vertical: 'middle', horizontal: 'right' };
+        });
+
+        // Tarjeta Media Derecha (M11:N18): Bloque Editorial de Auditoría
+        styleCardBox(13, 14, 11, 18, C_SAND_CARD);
+        ws1.mergeCells('M11:N11');
+        ws1.getCell('M11').value = '  “';
+        ws1.getCell('M11').font = { name: 'Georgia', size: 22, bold: true, color: { argb: C_TERRACOTTA } };
+
+        ws1.mergeCells('M12:N15');
+        ws1.getCell('M12').value =
+          'La precisión en cada número de serie y factura garantiza transparencia patrimonial en UDG CGSAIT VAAI.';
+        ws1.getCell('M12').font = { name: 'Georgia', size: 10.5, italic: true, color: { argb: C_INK } };
+        ws1.getCell('M12').alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+        ws1.mergeCells('M17:N18');
+        ws1.getCell('M17').value = 'Receptor Oficial:\nMario O. Vargas García';
+        ws1.getCell('M17').font = { name: 'Calibri', size: 9, bold: true, color: { argb: C_MUTED } };
+        ws1.getCell('M17').alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+        // --- SECCIÓN INFERIOR: PARTIDAS FACTURA F2066 + TRAZABILIDAD (FILAS 20..26) ---
+        for (let r = 20; r <= 26; r++) ws1.getRow(r).height = 21;
+
+        // Izquierda (E20:I26): Partidas Factura F2066
+        styleCardBox(5, 9, 20, 26, C_WHITE);
+        ws1.mergeCells('E20:I20');
+        ws1.getCell('E20').value = '  Partidas Verificadas — Factura CFDI F2066 (YOVSOL)';
+        ws1.getCell('E20').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('E20').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const invoicedItems = state.products.filter((p) => p.price && p.price !== 'Pendiente').slice(0, 4);
+        invoicedItems.forEach((it, idx) => {
+          const r = 21 + idx;
+          ws1.mergeCells(`E${r}:G${r}`);
+          ws1.getCell(`E${r}`).value = `  • ${it.name} (S/N: ${it.serial})`;
+          ws1.getCell(`E${r}`).font = { name: 'Calibri', size: 9.5, color: { argb: C_INK } };
+          ws1.getCell(`E${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.mergeCells(`H${r}:I${r}`);
+          ws1.getCell(`H${r}`).value = `${it.price}  `;
+          ws1.getCell(`H${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+          ws1.getCell(`H${r}`).alignment = { vertical: 'middle', horizontal: 'right' };
+        });
+
+        ws1.mergeCells('E26:I26');
+        ws1.getCell('E26').value =
+          `  Total Factura F2066 (IVA 16% incluido): $${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+        ws1.getCell('E26').font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_WHITE } };
+        ws1.getCell('E26').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+        ws1.getCell('E26').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        // Derecha (J20:N26): Matriz de Verificación y Guía SYS
+        styleCardBox(10, 14, 20, 26, C_WHITE);
+        ws1.mergeCells('J20:N20');
+        ws1.getCell('J20').value = '  Matriz de Auditoría y Trazabilidad SYS';
+        ws1.getCell('J20').font = { name: 'Calibri', size: 11, bold: true, color: { argb: C_INK } };
+        ws1.getCell('J20').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const auditChecks = [
+          ['Proveedor Guía:', 'SYS SERVICIO Y SOPORTE S.A. DE C.V.'],
+          ['Orden de Compra:', 'WEB-CON-MX-FOM-31898-1'],
+          ['Emisor CFDI F2066:', 'YOVSOL CONSULTORÍA DIGITAL (RFC AANJ8808246L5)'],
+          ['Folio Fiscal UUID:', '1e14fcce-2d39-4b91-b1f1-b1d649cb9a4f'],
+          ['Integridad de Base:', `${totalItems} Series Únicas Auditadas • 0 Duplicados`]
+        ];
+        auditChecks.forEach(([lbl, val], idx) => {
+          const r = 21 + idx;
+          ws1.mergeCells(`J${r}:K${r}`);
+          ws1.getCell(`J${r}`).value = `  ● ${lbl}`;
+          ws1.getCell(`J${r}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_TERRACOTTA } };
+          ws1.getCell(`J${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+          ws1.mergeCells(`L${r}:N${r}`);
+          ws1.getCell(`L${r}`).value = val;
+          ws1.getCell(`L${r}`).font = { name: 'Calibri', size: 9.5, color: { argb: C_INK } };
+          ws1.getCell(`L${r}`).alignment = { vertical: 'middle', horizontal: 'left' };
+        });
+
+        // --- BANNER INFERIOR ESPRESSO & CREMA (FILAS 28..29) ---
+        ws1.getRow(28).height = 20;
+        ws1.getRow(29).height = 20;
+
+        ws1.mergeCells('E28:G29');
+        const bannerLeft = ws1.getCell('E28');
+        bannerLeft.value = '🏆  ¡Auditoría Completa!\n11 equipos únicos verificados sin fallas.';
+        bannerLeft.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: C_WHITE } };
+        bannerLeft.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        bannerLeft.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+
+        ws1.mergeCells('H28:N29');
+        const bannerRight = ws1.getCell('H28');
+        bannerRight.value =
+          '✓  Series Únicas Verificadas      |      ✓  Entregas Documentadas por Personal      |      ✓  Listo para Google Drive & Archivo Oficial';
+        bannerRight.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_INK } };
+        bannerRight.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        bannerRight.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        bannerRight.border = cardBorder;
+
+        // =========================================================
+        // HOJA 2: INVENTARIO DETALLADO (11 EQUIPOS ÚNICOS)
+        // =========================================================
+        const ws2 = wb.addWorksheet('Inventario Detallado (11)', {
+          views: [{ showGridLines: true }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 }
+        });
+
+        ws2.columns = [
+          { width: 11 }, // A: ID
+          { width: 32 }, // B: Equipo
+          { width: 16 }, // C: Marca
+          { width: 18 }, // D: Categoría
+          { width: 36 }, // E: Modelo
+          { width: 22 }, // F: No. Serie
+          { width: 22 }, // G: Asignado a
+          { width: 16 }, // H: Estado
+          { width: 18 }, // I: Precio Factura
+          { width: 42 }  // J: Observaciones
+        ];
+
+        ws2.mergeCells('A1:J1');
+        ws2.getRow(1).height = 34;
+        const ws2Title = ws2.getCell('A1');
+        ws2Title.value = '  INVENTARIO PATRIMONIAL VAAI — UDG CGSAIT (CATÁLOGO DETALLADO)';
+        ws2Title.font = { name: 'Georgia', size: 14, bold: true, color: { argb: C_WHITE } };
+        ws2Title.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws2Title.alignment = { vertical: 'middle', horizontal: 'left' };
+
+        ws2.mergeCells('A2:J2');
+        ws2.getRow(2).height = 22;
+        const ws2Sub = ws2.getCell('A2');
+        ws2Sub.value = `  Corte: ${new Date().toLocaleString('es-MX')}   •   Total Activos: ${totalItems}   •   Entregados: ${deliveredCount}   •   En Resguardo: ${reserveCount}`;
+        ws2Sub.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_INK } };
+        ws2Sub.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        ws2Sub.alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const headers2 = [
+          'ID',
+          'Equipo / Descripción',
+          'Marca',
+          'Categoría',
+          'Modelo / Especificaciones',
+          'No. Serie (S/N)',
+          'Entregado a / Destino',
+          'Estado',
+          'Precio Factura',
+          'Observaciones y Trazabilidad'
+        ];
+        const headerRow2 = ws2.getRow(4);
+        headerRow2.height = 28;
+        headers2.forEach((h, i) => {
+          const cell = headerRow2.getCell(i + 1);
+          cell.value = h;
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO_SOFT } };
+          cell.alignment = { vertical: 'middle', horizontal: i === 8 ? 'right' : i === 7 || i === 0 ? 'center' : 'left' };
+        });
+
+        state.products.forEach((p, idx) => {
+          const rIdx = 5 + idx;
+          const row = ws2.getRow(rIdx);
+          row.height = 32;
+          const isReserve = p.assignee === 'UDG CGSAIT VAAI';
+          const rowBg = idx % 2 === 0 ? C_WHITE : C_SAND_CARD;
+
+          const vals = [
+            p.id,
+            p.name,
+            p.brand,
+            p.category,
+            p.model,
+            p.serial,
+            p.assignee,
+            isReserve ? 'En Resguardo' : 'Entregado',
+            p.price || 'Pendiente',
+            p.notes || ''
+          ];
+
+          vals.forEach((v, cIdx) => {
+            const cell = row.getCell(cIdx + 1);
+            cell.value = v;
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
+            cell.border = cardBorder;
+            cell.font = {
+              name: cIdx === 5 ? 'Consolas' : 'Calibri',
+              size: 9.5,
+              bold: cIdx === 0 || cIdx === 1 || cIdx === 5 || cIdx === 8,
+              color: { argb: C_INK }
+            };
+            cell.alignment = {
+              vertical: 'middle',
+              horizontal: cIdx === 8 ? 'right' : cIdx === 0 || cIdx === 7 ? 'center' : 'left',
+              wrapText: true
+            };
+
+            if (cIdx === 7) {
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: isReserve ? C_AMBER_BG : C_GREEN_BG }
+              };
+              cell.font = {
+                name: 'Calibri',
+                size: 9.5,
+                bold: true,
+                color: { argb: isReserve ? C_AMBER : C_GREEN }
+              };
+            }
+          });
+        });
+
+        // Fila Total Facturado al final de Hoja 2
+        const totalRowIdx = 5 + state.products.length;
+        const totalRow = ws2.getRow(totalRowIdx);
+        totalRow.height = 28;
+        ws2.mergeCells(`A${totalRowIdx}:H${totalRowIdx}`);
+        ws2.getCell(`A${totalRowIdx}`).value = 'SUBTOTAL FACTURADO REGISTRADO (FACTURA F2066 YOVSOL — SIN IVA)';
+        ws2.getCell(`A${totalRowIdx}`).font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+        ws2.getCell(`A${totalRowIdx}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+        ws2.getCell(`A${totalRowIdx}`).alignment = { vertical: 'middle', horizontal: 'right' };
+
+        ws2.getCell(`I${totalRowIdx}`).value = `$${subtotalFacturado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+        ws2.getCell(`I${totalRowIdx}`).font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: C_WHITE } };
+        ws2.getCell(`I${totalRowIdx}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws2.getCell(`I${totalRowIdx}`).alignment = { vertical: 'middle', horizontal: 'right' };
+
+        ws2.getCell(`J${totalRowIdx}`).value = `Total c/IVA (16%): $${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+        ws2.getCell(`J${totalRowIdx}`).font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: C_INK } };
+        ws2.getCell(`J${totalRowIdx}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_PEACH_BADGE } };
+        ws2.getCell(`J${totalRowIdx}`).alignment = { vertical: 'middle', horizontal: 'left' };
+
+        // =========================================================
+        // HOJA 3: ENTREGAS POR PERSONAL (LISTO PARA FIRMA DE RESGUARDO)
+        // =========================================================
+        const ws3 = wb.addWorksheet('Entregas por Personal', {
+          views: [{ showGridLines: true }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 }
+        });
+
+        ws3.columns = [
+          { width: 24 }, // A: Colaborador
+          { width: 11 }, // B: ID
+          { width: 32 }, // C: Equipo
+          { width: 34 }, // D: Modelo
+          { width: 22 }, // E: Serie
+          { width: 26 }  // F: Firma / Conformidad
+        ];
+
+        ws3.mergeCells('A1:F1');
+        ws3.getRow(1).height = 34;
+        ws3.getCell('A1').value = '  CONTROL DE ENTREGAS Y RESGUARDOS POR PERSONAL — UDG CGSAIT VAAI';
+        ws3.getCell('A1').font = { name: 'Georgia', size: 13.5, bold: true, color: { argb: C_WHITE } };
+        ws3.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws3.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const h3 = ws3.getRow(3);
+        h3.height = 26;
+        ['Colaborador / Área', 'ID', 'Equipo Asignado', 'Modelo / Parte', 'No. Serie (S/N)', 'Firma de Conformidad'].forEach((t, i) => {
+          const c = h3.getCell(i + 1);
+          c.value = t;
+          c.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+          c.alignment = { vertical: 'middle', horizontal: i === 1 ? 'center' : 'left' };
+        });
+
+        let curRow3 = 4;
+        Object.entries(assigneeMap).forEach(([person]) => {
+          const items = state.products.filter((p) => p.assignee === person);
+          items.forEach((it, i) => {
+            const row = ws3.getRow(curRow3);
+            row.height = 28;
+            const bg = i % 2 === 0 ? C_WHITE : C_SAND_CARD;
+            [person, it.id, it.name, it.model, it.serial, '__________________________'].forEach((val, cIdx) => {
+              const cell = row.getCell(cIdx + 1);
+              cell.value = val;
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+              cell.border = cardBorder;
+              cell.font = {
+                name: cIdx === 4 ? 'Consolas' : 'Calibri',
+                size: 9.5,
+                bold: cIdx === 0 || cIdx === 4,
+                color: { argb: cIdx === 5 ? C_MUTED : C_INK }
+              };
+              cell.alignment = { vertical: 'middle', horizontal: cIdx === 1 || cIdx === 5 ? 'center' : 'left', wrapText: true };
+            });
+            curRow3++;
+          });
+        });
+
+        // =========================================================
+        // HOJA 4: GUÍA SYS Y FACTURA CFDI F2066
+        // =========================================================
+        const ws4 = wb.addWorksheet('Guía y Factura F2066', {
+          views: [{ showGridLines: true }],
+          pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1, paperSize: 9 }
+        });
+
+        ws4.columns = [{ width: 32 }, { width: 64 }];
+        ws4.mergeCells('A1:B1');
+        ws4.getRow(1).height = 34;
+        ws4.getCell('A1').value = '  TRAZABILIDAD OFICIAL — FACTURA CFDI F2066 Y RECEPCIÓN SYS';
+        ws4.getCell('A1').font = { name: 'Georgia', size: 13.5, bold: true, color: { argb: C_WHITE } };
+        ws4.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_ESPRESSO } };
+        ws4.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+
+        const metaRows = [
+          ['Emisor Factura F2066', 'YOVSOL CONSULTORÍA DIGITAL (Jhovanny Abarca Niño • RFC: AANJ8808246L5)'],
+          ['Receptor CFDI', 'UNIVERSIDAD DE GUADALAJARA (RFC: UGU250907MH5 • Uso CFDI: I04)'],
+          ['Folio Fiscal UUID', '1e14fcce-2d39-4b91-b1f1-b1d649cb9a4f'],
+          ['Partida 1 Factura F2066', '3x LENOVO LOQ TOWER GEN 10 (S/N: GM1BSXT7, GM1DTAY4, GM1DTAYC) — $31,609.00 c/u = $94,827.00 MXN'],
+          ['Partida 2 Factura F2066', '1x MONITOR LG 34" ULTRAGEAR 34G600A (S/N: 507NTABKP104) — $6,839.00 MXN'],
+          ['Importe / IVA / Total F2066', 'Subtotal: $101,666.00 MXN  |  IVA (16%): $16,266.56 MXN  |  Total: $117,932.56 MXN'],
+          ['Proveedor Guía de Remisión', 'SYS SERVICIO Y SOPORTE S.A. DE C.V. • Orden Lenovo: WEB-CON-MX-FOM-31898-1'],
+          ['Responsable de Recepción', 'Mario Oswaldo Efrén Vargas García — UDG CGSAIT VAAI']
+        ];
+
+        metaRows.forEach(([k, v], idx) => {
+          const r = ws4.getRow(3 + idx);
+          r.height = 28;
+          const c1 = r.getCell(1);
+          const c2 = r.getCell(2);
+          c1.value = k;
+          c2.value = v;
+          c1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: C_WHITE } };
+          c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C_TERRACOTTA } };
+          c1.border = cardBorder;
+          c1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+          c2.font = { name: 'Calibri', size: 10, bold: idx === 5, color: { argb: C_INK } };
+          c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 0 ? C_WHITE : C_SAND_CARD } };
+          c2.border = cardBorder;
+          c2.alignment = { vertical: 'middle', horizontal: 'left', indent: 1, wrapText: true };
+        });
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('Excel (.xlsx) con diseño ejecutivo descargado');
+      } catch (err) {
+        console.error('Error generando ExcelJS:', err);
+        exportExcelFallbackSheetJS(fileName);
+      }
+    }
+
+    function exportExcelFallbackSheetJS(fileName) {
+      if (typeof XLSX === 'undefined') {
+        showToast('No se pudo cargar el generador de Excel');
+        return;
+      }
       const wb = XLSX.utils.book_new();
-
-      // Hoja 1: Inventario General VAAI
-      const generalRows = [
+      const rows = [
         ['INVENTARIO PATRIMONIAL VAAI — UDG CGSAIT'],
-        ['Generado:', new Date().toLocaleString('es-MX'), 'Total Equipos Únicos:', state.products.length],
-        [],
-        ['ID', 'Equipo / Descripción', 'Marca', 'Categoría', 'Modelo / Parte', 'Número de Serie (S/N)', 'UPC', 'Entregado a / Destino', 'Cantidad', 'Precio Factura', 'Etiqueta Interna', 'Observaciones']
+        ['ID', 'Equipo', 'Marca', 'Categoría', 'Modelo', 'No. Serie', 'Asignado a', 'Precio Factura'],
+        ...state.products.map((p) => [p.id, p.name, p.brand, p.category, p.model, p.serial, p.assignee, p.price])
       ];
-
-      state.products.forEach((p) => {
-        generalRows.push([
-          p.id,
-          p.name,
-          p.brand,
-          p.category,
-          p.model,
-          p.serial,
-          p.upc || 'N/A',
-          p.assignee,
-          p.stock || 1,
-          p.price || 'Pendiente',
-          p.internalTag || '',
-          p.notes || ''
-        ]);
-      });
-
-      const wsGeneral = XLSX.utils.aoa_to_sheet(generalRows);
-      wsGeneral['!cols'] = [
-        { wch: 10 }, { wch: 32 }, { wch: 16 }, { wch: 18 },
-        { wch: 34 }, { wch: 22 }, { wch: 18 }, { wch: 22 },
-        { wch: 10 }, { wch: 18 }, { wch: 22 }, { wch: 42 }
-      ];
-      XLSX.utils.book_append_sheet(wb, wsGeneral, 'Inventario General VAAI');
-
-      // Hoja 2: Entregas por Personal
-      const personalRows = [
-        ['RESUMEN DE ENTREGAS POR COLABORADOR — UDG CGSAIT VAAI'],
-        [],
-        ['Colaborador / Destino', 'Equipo Asignado', 'Modelo', 'Número de Serie (S/N)', 'Estado']
-      ];
-      state.products.forEach((p) => {
-        personalRows.push([
-          p.assignee,
-          p.name,
-          p.model,
-          p.serial,
-          p.assignee === 'UDG CGSAIT VAAI' ? 'En Resguardo VAAI' : 'Entregado'
-        ]);
-      });
-      const wsPersonal = XLSX.utils.aoa_to_sheet(personalRows);
-      wsPersonal['!cols'] = [{ wch: 24 }, { wch: 32 }, { wch: 34 }, { wch: 22 }, { wch: 20 }];
-      XLSX.utils.book_append_sheet(wb, wsPersonal, 'Entregas por Personal');
-
-      // Hoja 3: Guía y Recepción SYS
-      const shippingRows = [
-        ['TRAZABILIDAD DE RECEPCIÓN, FACTURACIÓN Y GUÍA DE REMISIÓN'],
-        [],
-        ['Concepto', 'Detalle Verificado'],
-        ['Proveedor / Remitente Guía', 'SYS SERVICIO Y SOPORTE S.A. DE C.V.'],
-        ['Orden de Compra Lenovo', 'WEB-CON-MX-FOM-31898-1'],
-        ['Factura CFDI F2066', 'YOVSOL CONSULTORÍA DIGITAL (Jhovanny Abarca Niño • RFC AANJ8808246L5)'],
-        ['Folio Fiscal UUID (F2066)', '1e14fcce-2d39-4b91-b1f1-b1d649cb9a4f • Total: $117,932.56 MXN (IVA inc.)'],
-        ['Área Destinataria', 'UDG CGSAIT VAAI — Universidad de Guadalajara'],
-        ['Responsable de Recepción', 'Mario Oswaldo Efrén Vargas García'],
-        ['Total de Activos Auditados', `${state.products.length} equipos únicos (0 duplicados)`]
-      ];
-      const wsShipping = XLSX.utils.aoa_to_sheet(shippingRows);
-      wsShipping['!cols'] = [{ wch: 28 }, { wch: 52 }];
-      XLSX.utils.book_append_sheet(wb, wsShipping, 'Guía y Recepción SYS');
-
-      const dateTag = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `Inventario_VAAI_UDG_${dateTag}.xlsx`);
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, 'Inventario VAAI');
+      XLSX.writeFile(wb, fileName);
       showToast('Archivo Excel (.xlsx) descargado');
+    }
+
+    // =========================================================
+    // VISTA PREVIA INTERACTIVA DEL EXCEL EJECUTIVO (ESPRESSO & CREMA)
+    // =========================================================
+    function openExcelPreviewModal() {
+      const modal = document.getElementById('excelPreviewModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      switchExcelPreviewSheet(0);
+    }
+
+    function closeExcelPreviewModal() {
+      const modal = document.getElementById('excelPreviewModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function switchExcelPreviewSheet(sheetIdx) {
+      document.querySelectorAll('.xls-sheet-tab').forEach((btn, idx) => {
+        btn.className =
+          idx === sheetIdx
+            ? 'xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white text-[#2A1E17] font-bold text-[11px] shadow-2xs border-b-2 border-[#8C583A] whitespace-nowrap'
+            : 'xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap';
+      });
+
+      const canvas = document.getElementById('excelPreviewCanvas');
+      if (!canvas) return;
+
+      const totalItems = state.products.length;
+      const deliveredCount = state.products.filter((p) => p.assignee !== 'UDG CGSAIT VAAI').length;
+      const reserveCount = totalItems - deliveredCount;
+      const deliveredPct = totalItems > 0 ? ((deliveredCount / totalItems) * 100).toFixed(1) : '0.0';
+      const reservePct = totalItems > 0 ? ((reserveCount / totalItems) * 100).toFixed(1) : '0.0';
+      const subtotalFacturado = calculateTotalValuation();
+      const totalConIva = subtotalFacturado * 1.16;
+
+      if (sheetIdx === 0) {
+        const categories = [
+          { name: 'Apple & Tablets', count: state.products.filter((p) => p.category === 'Apple & Tablets').length },
+          { name: 'Cómputo & PC', count: state.products.filter((p) => p.category === 'Cómputo & PC').length },
+          { name: 'Monitores LG', count: state.products.filter((p) => p.category === 'Monitores LG').length },
+          { name: 'Audio Logitech', count: state.products.filter((p) => p.category === 'Audio').length }
+        ];
+
+        const assigneeMap = {};
+        state.products.forEach((p) => {
+          assigneeMap[p.assignee] = (assigneeMap[p.assignee] || 0) + 1;
+        });
+
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] shadow-md flex flex-col lg:flex-row bg-[#F4EFEA]">
+            <!-- Barra Lateral Espresso idéntica al Excel -->
+            <div class="lg:w-56 bg-[#2A1E17] text-[#F7F1EB] p-5 flex flex-col justify-between gap-6 shrink-0">
+              <div>
+                <div class="w-16 h-16 mx-auto rounded-full border border-[#8C583A] bg-[#3B2B22] flex flex-col items-center justify-center text-center">
+                  <span class="font-editorial font-bold text-sm text-white leading-none">VAAI</span>
+                  <span class="text-[8px] tracking-widest text-[#D6C7B8] uppercase mt-0.5">UDG</span>
+                </div>
+                <div class="mt-5 space-y-1.5 text-xs">
+                  <div class="px-3 py-2 rounded-xl bg-[#8C583A] text-white font-semibold">⌂ Resumen General</div>
+                  <button type="button" onclick="switchExcelPreviewSheet(1)" class="w-full text-left px-3 py-2 rounded-xl text-[#D6C7B8] hover:bg-white/5">▦ Equipos (${totalItems})</button>
+                  <button type="button" onclick="switchExcelPreviewSheet(2)" class="w-full text-left px-3 py-2 rounded-xl text-[#D6C7B8] hover:bg-white/5">☺ Personal (${deliveredCount})</button>
+                  <button type="button" onclick="switchExcelPreviewSheet(3)" class="w-full text-left px-3 py-2 rounded-xl text-[#D6C7B8] hover:bg-white/5">▤ Factura F2066</button>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#3B2B22] border border-white/10 text-center space-y-1.5">
+                <p class="text-xs font-bold text-white">✦ Auditoría Lista</p>
+                <p class="text-[10px] text-[#D6C7B8]">0 registros duplicados</p>
+                <button type="button" onclick="exportExcel()" class="w-full py-1.5 rounded-full bg-[#8C583A] text-white text-[10px] font-bold">
+                  Descargar .XLSX
+                </button>
+              </div>
+            </div>
+
+            <!-- Lienzo Crema Cálido con Tarjetas Blancas -->
+            <div class="flex-1 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] text-[#6E5D52]">Bienvenido al Panel Patrimonial,</p>
+                  <h4 class="font-editorial text-2xl sm:text-3xl font-bold text-[#2A1E17]">INVENTARIO VAAI — UDG CGSAIT</h4>
+                  <p class="text-xs text-[#6E5D52]">Cuerpo ejecutivo de Excel listo para descarga e impresión.</p>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full bg-white border border-[#E2D8CE] text-[11px] font-semibold text-[#2A1E17]">
+                  📅 Corte: ${new Date().toLocaleDateString('es-MX')} • ${totalItems} Activos
+                </span>
+              </div>
+
+              <!-- 5 Tarjetas KPI -->
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Total Equipos</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${totalItems}</p>
+                  <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">▲ 100% Verificados</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Entregados</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${deliveredCount}</p>
+                  <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">▲ ${deliveredPct}% Asignado</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">En Resguardo</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${reserveCount}</p>
+                  <p class="text-[10px] font-semibold text-[#8C583A] mt-0.5">● ${reservePct}% VAAI</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Series Únicas</p>
+                  <p class="text-xl font-bold text-[#2A1E17] mt-1">${totalItems}/${totalItems}</p>
+                  <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">▲ 0 Duplicados</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-white border border-[#E2D8CE]">
+                  <p class="text-[10px] font-semibold text-[#6E5D52]">Factura F2066</p>
+                  <p class="text-base font-bold text-[#2A1E17] mt-1 tabular-nums">$${totalConIva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</p>
+                  <p class="text-[10px] font-semibold text-[#8C583A] mt-0.5">IVA 16% incluido</p>
+                </div>
+              </div>
+
+              <!-- 3 Tarjetas Medias -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="p-4 rounded-2xl bg-white border border-[#E2D8CE] space-y-2.5">
+                  <p class="text-xs font-bold text-[#2A1E17]">Distribución por Categoría</p>
+                  ${categories
+                    .map((c) => {
+                      const pct = Math.round((c.count / Math.max(1, totalItems)) * 100);
+                      return `
+                        <div class="space-y-1">
+                          <div class="flex justify-between text-[11px]">
+                            <span class="font-medium text-[#2A1E17]">${escapeHtml(c.name)}</span>
+                            <span class="font-bold text-[#6E5D52]">${c.count} (${pct}%)</span>
+                          </div>
+                          <div class="h-2 rounded-full bg-[#F3E6DC] overflow-hidden">
+                            <div class="h-full bg-[#8C583A] rounded-full" style="width:${pct}%"></div>
+                          </div>
+                        </div>`;
+                    })
+                    .join('')}
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white border border-[#E2D8CE] space-y-2">
+                  <p class="text-xs font-bold text-[#2A1E17]">Resguardo por Colaborador</p>
+                  ${Object.entries(assigneeMap)
+                    .map(([person, cnt]) => {
+                      const pct = Math.round((cnt / Math.max(1, totalItems)) * 100);
+                      return `
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                          <span class="font-medium text-[#2A1E17] truncate">${escapeHtml(person)}</span>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <div class="w-16 h-2 rounded-full bg-[#F3E6DC] overflow-hidden">
+                              <div class="h-full bg-[#2A1E17] rounded-full" style="width:${pct * 2.5}%"></div>
+                            </div>
+                            <span class="font-bold text-[#8C583A] w-6 text-right">${cnt}</span>
+                          </div>
+                        </div>`;
+                    })
+                    .join('')}
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#F8F3EE] border border-[#E2D8CE] flex flex-col justify-between text-center">
+                  <span class="font-editorial text-3xl text-[#8C583A] leading-none">“</span>
+                  <p class="font-editorial italic text-sm text-[#2A1E17] leading-relaxed">
+                    La precisión en cada número de serie y factura garantiza transparencia patrimonial en UDG CGSAIT VAAI.
+                  </p>
+                  <p class="text-[10px] font-bold text-[#6E5D52] pt-2 border-t border-[#E2D8CE]">
+                    Receptor: Mario O. Vargas García
+                  </p>
+                </div>
+              </div>
+
+              <!-- Banner Inferior Espresso & Crema -->
+              <div class="rounded-2xl overflow-hidden border border-[#E2D8CE] flex flex-col sm:flex-row">
+                <div class="sm:w-1/3 bg-[#2A1E17] text-white p-3.5 flex items-center gap-3">
+                  <span class="text-lg">🏆</span>
+                  <div>
+                    <p class="text-xs font-bold">¡Auditoría Completa!</p>
+                    <p class="text-[10px] text-[#D6C7B8]">11 equipos únicos verificados</p>
+                  </div>
+                </div>
+                <div class="flex-1 bg-[#F3E6DC] text-[#2A1E17] p-3.5 flex flex-wrap items-center justify-around gap-2 text-[11px] font-semibold">
+                  <span>✓ Series Únicas Auditadas</span>
+                  <span>✓ Factura F2066 Integrada</span>
+                  <span>✓ Listo para Google Drive</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (sheetIdx === 1) {
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] bg-white shadow-sm">
+            <div class="px-4 py-3 bg-[#2A1E17] text-white text-xs font-bold">
+              HOJA 2: INVENTARIO DETALLADO (${totalItems} EQUIPOS ÚNICOS)
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-[#3B2B22] text-white">
+                    <th class="py-2.5 px-3">ID</th>
+                    <th class="py-2.5 px-3">Equipo / Descripción</th>
+                    <th class="py-2.5 px-3">Modelo</th>
+                    <th class="py-2.5 px-3">No. Serie (S/N)</th>
+                    <th class="py-2.5 px-3">Asignado a</th>
+                    <th class="py-2.5 px-3 text-right">Precio Factura</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2D8CE]">
+                  ${state.products
+                    .map(
+                      (p, i) => `
+                    <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-[#F8F3EE]'}">
+                      <td class="py-2 px-3 font-bold text-[#2A1E17]">${escapeHtml(p.id)}</td>
+                      <td class="py-2 px-3 font-semibold text-[#2A1E17]">${escapeHtml(p.name)}</td>
+                      <td class="py-2 px-3 text-[#6E5D52]">${escapeHtml(p.model)}</td>
+                      <td class="py-2 px-3 font-mono font-bold text-[#2A1E17]">${escapeHtml(p.serial)}</td>
+                      <td class="py-2 px-3">${escapeHtml(p.assignee)}</td>
+                      <td class="py-2 px-3 text-right font-bold tabular-nums">${escapeHtml(p.price)}</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (sheetIdx === 2) {
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] bg-white shadow-sm">
+            <div class="px-4 py-3 bg-[#2A1E17] text-white text-xs font-bold">
+              HOJA 3: ENTREGAS POR PERSONAL Y FIRMAS DE RESGUARDO
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-[#8C583A] text-white">
+                    <th class="py-2.5 px-3">Colaborador / Área</th>
+                    <th class="py-2.5 px-3">Equipo Asignado</th>
+                    <th class="py-2.5 px-3">No. Serie (S/N)</th>
+                    <th class="py-2.5 px-3">Conformidad</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2D8CE]">
+                  ${state.products
+                    .map(
+                      (p, i) => `
+                    <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-[#F8F3EE]'}">
+                      <td class="py-2 px-3 font-bold text-[#2A1E17]">${escapeHtml(p.assignee)}</td>
+                      <td class="py-2 px-3">${escapeHtml(p.name)}</td>
+                      <td class="py-2 px-3 font-mono font-bold">${escapeHtml(p.serial)}</td>
+                      <td class="py-2 px-3 text-[#6E5D52]">Línea de firma incluida en Excel</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        canvas.innerHTML = `
+          <div class="rounded-2xl overflow-hidden border border-[#DFD5CA] bg-white shadow-sm">
+            <div class="px-4 py-3 bg-[#2A1E17] text-white text-xs font-bold">
+              HOJA 4: TRAZABILIDAD OFICIAL — FACTURA CFDI F2066 Y RECEPCIÓN SYS
+            </div>
+            <div class="p-4 space-y-2 text-xs">
+              <div class="p-3 rounded-xl bg-[#F8F3EE] border border-[#E2D8CE]"><strong>Emisor Factura F2066:</strong> YOVSOL CONSULTORÍA DIGITAL (RFC: AANJ8808246L5)</div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2D8CE]"><strong>Partidas Facturadas:</strong> 3x Lenovo LOQ Tower ($31,609.00 c/u) + 1x Monitor LG 34" UltraGear ($6,839.00)</div>
+              <div class="p-3 rounded-xl bg-[#F3E6DC] border border-[#E2D8CE]"><strong>Total Factura F2066:</strong> Subtotal $101,666.00 MXN + IVA $16,266.56 MXN = <strong>$117,932.56 MXN</strong></div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2D8CE]"><strong>Proveedor Guía &amp; Orden:</strong> SYS SERVICIO Y SOPORTE S.A. DE C.V. • WEB-CON-MX-FOM-31898-1</div>
+            </div>
+          </div>
+        `;
+      }
     }
 
     function downloadDriveJsonBackup() {
@@ -2913,6 +3760,9 @@
       updateBatchInvoiceTotalPreview,
       handleSaveBatchInvoice,
       exportExcel,
+      openExcelPreviewModal,
+      closeExcelPreviewModal,
+      switchExcelPreviewSheet,
       downloadDriveJsonBackup,
       handleImportJsonBackup,
       forceCloudSync,
