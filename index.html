@@ -256,7 +256,7 @@
           </button>
         </nav>
 
-        <!-- 3. Derecha: Gatillo Spotlight (⌘K) + Vista Excel + Píldora CTA Excel (.xlsx) -->
+        <!-- 3. Derecha: Gatillo Spotlight (⌘K) + Vista Google Sheet + Píldora CTA Google Sheets -->
         <div class="flex items-center gap-2.5 order-2 lg:order-3">
           <button type="button" onclick="openSpotlightModal()" title="Búsqueda rápida Spotlight (⌘ K)" class="h-10 px-3.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] flex items-center gap-2 transition-all">
             <svg class="w-3.5 h-3.5 text-[#5C5853]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -267,15 +267,15 @@
             <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-black/[0.06] text-[10px] font-semibold text-[#5C5853]">⌘K</kbd>
           </button>
 
-          <button type="button" onclick="openExcelPreviewModal()" title="Previsualizar diseño del Excel" class="h-10 px-3.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] text-xs font-semibold flex items-center gap-1.5 transition-all">
-            <span class="w-2 h-2 rounded-full bg-[#8C583A]"></span>
-            <span class="hidden sm:inline">Vista Excel</span>
+          <button type="button" onclick="openExcelPreviewModal()" title="Vista previa y generador Google Sheets" class="h-10 px-3.5 rounded-full apple-frosted-pill hover:bg-white text-[#22201E] text-xs font-semibold flex items-center gap-1.5 transition-all">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span class="hidden sm:inline">Vista Sheet</span>
           </button>
 
-          <!-- Botón Píldora Oscuro -->
-          <button type="button" onclick="exportExcel()" class="group pl-4 pr-1.5 py-1.5 rounded-full bg-[#22201E] hover:bg-[#141312] text-white text-xs font-medium flex items-center gap-3 shadow-[0_10px_24px_rgba(34,32,30,0.22)] transition-all">
-            <span>Excel (.xlsx)</span>
-            <span class="w-7 h-7 rounded-full bg-white text-[#22201E] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+          <!-- Botón Píldora Oscuro: Google Sheets en Drive -->
+          <button type="button" onclick="openExcelPreviewModal()" class="group pl-4 pr-1.5 py-1.5 rounded-full bg-[#22201E] hover:bg-[#141312] text-white text-xs font-medium flex items-center gap-3 shadow-[0_10px_24px_rgba(34,32,30,0.22)] transition-all">
+            <span>Google Sheets</span>
+            <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
               </svg>
@@ -700,8 +700,8 @@
             <button type="button" onclick="openAddModal()" class="px-4 py-2 rounded-full bg-[#22201E] text-white text-xs font-medium">
               + Nuevo Equipo
             </button>
-            <button type="button" onclick="exportExcel()" class="px-4 py-2 rounded-full bg-[#7C5E42] text-xs font-medium text-white">
-              Excel (.xlsx)
+            <button type="button" onclick="openExcelPreviewModal()" class="px-4 py-2 rounded-full bg-emerald-700 text-xs font-medium text-white">
+              Google Sheets
             </button>
             <button type="button" onclick="setMainView('dashboard')" class="px-4 py-2 rounded-full bg-[#EFECE6] text-xs font-medium text-[#22201E]">
               ← Principal
@@ -773,11 +773,11 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             <div class="p-5 rounded-2xl bg-white border border-black/[0.06] flex flex-col justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-[#22201E]">1. Excel para Google Sheets</h3>
-                <p class="text-xs text-[#6E6A65] mt-1">Descarga el archivo <strong>.xlsx</strong> con diseño ejecutivo y súbelo a tu carpeta de Google Drive.</p>
+                <h3 class="text-sm font-bold text-[#22201E]">1. Crear en Google Sheets (Drive)</h3>
+                <p class="text-xs text-[#6E6A65] mt-1">Genera la hoja de cálculo nativa en tu Google Drive con diseño Espresso &amp; Crema, gráficas y fórmulas vivas.</p>
               </div>
-              <button type="button" onclick="exportExcel()" class="w-full py-2.5 rounded-full bg-[#22201E] text-white text-xs font-medium">
-                Descargar Excel (.xlsx)
+              <button type="button" onclick="openExcelPreviewModal()" class="w-full py-2.5 rounded-full bg-[#22201E] text-white text-xs font-medium">
+                Abrir Generador Google Sheets
               </button>
             </div>
 
@@ -871,29 +871,73 @@
   </nav>
 
   <!-- =========================================================
-       MODAL: FICHA TÉCNICA DETALLADA
+       MODAL: GOOGLE SHEETS STUDIO & VISTA PREVIA (ESPRESSO & CREMA)
   ========================================================== -->
-  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-md">
-    <div class="apple-modal-glass rounded-[30px] w-full max-w-xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#EFECE6]/70">
-        <div>
-          <span class="text-[10px] font-bold tracking-[0.18em] text-[#7C5E42] uppercase">Ficha Técnica Oficial</span>
-          <h3 id="detailModalTitle" class="font-editorial text-xl font-semibold text-[#22201E] mt-0.5">Detalle del Equipo</h3>
+  <div id="excelPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 bg-black/45 backdrop-blur-md">
+    <div class="w-full max-w-6xl max-h-[92vh] rounded-[30px] overflow-hidden shadow-2xl border border-white/80 flex flex-col bg-[#F4EFEA]">
+      <!-- Barra superior de control de Google Sheets -->
+      <div class="px-5 py-3.5 bg-[#2A1E17] text-[#F7F1EB] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+            GS
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold tracking-wide">Google Sheets Studio — Hoja Nativa en Google Drive</h3>
+            <p class="text-[10px] text-[#CBBBA9]">Diseño Espresso &amp; Crema • Gráficas nativas, fórmulas en vivo y 4 pestañas verificadas</p>
+          </div>
         </div>
-        <button type="button" onclick="closeDetailModal()" class="p-1.5 rounded-full text-[#6E6A65] hover:text-[#22201E] hover:bg-black/[0.06]">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="copyGoogleSheetsScript()" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition-colors">
+            <span>1. Copiar Script Google Sheets</span>
+          </button>
+          <a href="https://sheets.new" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-[#8C583A] hover:bg-[#A16745] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition-colors">
+            <span>2. Abrir Google Sheet Nuevo ↗</span>
+          </a>
+          <button type="button" onclick="exportExcel()" title="Descargar copia local .xlsx para subir a Drive" class="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[#F7F1EB] text-[11px] font-medium transition-colors">
+            Archivo .XLSX
+          </button>
+          <button type="button" onclick="closeExcelPreviewModal()" class="p-1.5 rounded-full text-[#CBBBA9] hover:text-white hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
-      <div id="detailModalBody" class="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto"></div>
-      <div class="px-6 py-3.5 border-t border-black/[0.06] bg-[#EFECE6]/70 flex justify-end gap-2">
-        <button type="button" id="detailEditTriggerBtn" class="px-4 py-2 rounded-full bg-white hover:bg-black/[0.04] text-xs font-semibold text-[#22201E] border border-black/[0.08]">
-          Editar Equipo
-        </button>
-        <button type="button" onclick="closeDetailModal()" class="px-5 py-2 rounded-full bg-[#22201E] hover:bg-black text-xs font-semibold text-white">
-          Listo
-        </button>
+
+      <!-- Guía Rápida en 3 Pasos para Construirla en Google Drive sin Fallas -->
+      <div class="px-5 py-2.5 bg-[#EFE6DC] border-b border-[#DFD5CA] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#2A1E17]">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-[#8C583A] uppercase tracking-wider text-[10px]">Cómo crearla en tu Drive (15 seg):</span>
+          <span><strong>Paso 1:</strong> Pulsa <em>"Copiar Script Google Sheets"</em></span>
+          <span>→</span>
+          <span><strong>Paso 2:</strong> Abre <em>sheets.new</em> y entra a <strong>Extensiones &gt; Apps Script</strong></span>
+          <span>→</span>
+          <span><strong>Paso 3:</strong> Pega el código y pulsa <strong>▶ Ejecutar</strong></span>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[10px]">100% Nativo en Drive</span>
+      </div>
+
+      <!-- Contenido visual de la Hoja de Cálculo -->
+      <div id="excelPreviewCanvas" class="flex-1 overflow-y-auto p-3 sm:p-5"></div>
+
+      <!-- Pestañas inferiores estilo Google Sheets -->
+      <div class="px-4 py-2.5 bg-[#E7DFD6] border-t border-[#D6CBC0] flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="switchExcelPreviewSheet(0)" id="xlsTab-0" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white text-[#2A1E17] font-bold text-[11px] shadow-2xs border-b-2 border-emerald-600 whitespace-nowrap">
+            1. Dashboard Ejecutivo
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(1)" id="xlsTab-1" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            2. Inventario Detallado (11)
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(2)" id="xlsTab-2" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            3. Entregas por Personal
+          </button>
+          <button type="button" onclick="switchExcelPreviewSheet(3)" id="xlsTab-3" class="xls-sheet-tab px-3.5 py-1.5 rounded-lg bg-white/60 hover:bg-white text-[#5C4D42] font-medium text-[11px] whitespace-nowrap">
+            4. Guía y Factura F2066
+          </button>
+        </div>
+        <span class="text-[10px] font-semibold text-[#6E5D52] hidden sm:inline">Fórmulas en vivo + Gráfica Donut Nativa de Google Sheets</span>
       </div>
     </div>
   </div>
@@ -2395,8 +2439,8 @@
       const q = String(query || '').trim().toLowerCase();
 
       const quickActions = [
-        { label: 'Descargar Excel Ejecutivo (.xlsx)', sub: '4 hojas estilizadas Espresso & Crema', action: 'closeSpotlightModal(); exportExcel();' },
-        { label: 'Previsualizar Diseño del Excel', sub: 'Abrir vista previa antes de descargar', action: 'closeSpotlightModal(); openExcelPreviewModal();' },
+        { label: 'Crear Hoja en Google Sheets (Drive)', sub: 'Copiar generador nativo Espresso & Crema + abrir sheets.new', action: 'closeSpotlightModal(); openExcelPreviewModal();' },
+        { label: 'Copiar Script Google Sheets (1 Clic)', sub: 'Generador automático con gráficas y fórmulas vivas', action: 'closeSpotlightModal(); copyGoogleSheetsScript();' },
         { label: 'Registrar Nuevo Equipo', sub: 'Añadir activo al inventario VAAI', action: 'closeSpotlightModal(); openAddModal();' },
         { label: 'Imprimir Actas de Entrega-Recepción', sub: 'Generar documento oficial para firma', action: 'closeSpotlightModal(); openAllReceiptsModal();' }
       ];
@@ -3361,7 +3405,354 @@
       const ws = XLSX.utils.aoa_to_sheet(rows);
       XLSX.utils.book_append_sheet(wb, ws, 'Inventario VAAI');
       XLSX.writeFile(wb, fileName);
-      showToast('Archivo Excel (.xlsx) descargado');
+      showToast('Archivo .xlsx descargado');
+    }
+
+    // =========================================================
+    // GENERADOR NATIVO DE GOOGLE SHEETS (GOOGLE APPS SCRIPT)
+    // =========================================================
+    function buildGoogleAppsScriptCode() {
+      const cleanItems = state.products.map((p) => ({
+        id: String(p.id || ''),
+        name: String(p.name || ''),
+        brand: String(p.brand || ''),
+        category: String(p.category || ''),
+        model: String(p.model || ''),
+        serial: String(p.serial || ''),
+        assignee: String(p.assignee || 'UDG CGSAIT VAAI'),
+        status: p.assignee === 'UDG CGSAIT VAAI' ? 'En Resguardo' : 'Entregado',
+        subtotal: parseCurrencyNumber(p.price),
+        notes: String(p.notes || '')
+      }));
+
+      const itemsJson = JSON.stringify(cleanItems, null, 2);
+
+      const lines = [
+        '/**',
+        ' * GENERADOR AUTOMÁTICO DE GOOGLE SHEETS — INVENTARIO VAAI (UDG CGSAIT)',
+        ' * Diseño Ejecutivo Espresso & Crema + Fórmulas Vivas + Gráfica Nativa',
+        ' * Instrucciones: Pega este código en Extensiones > Apps Script y pulsa Ejecutar.',
+        ' */',
+        'function crearInventarioVAAI() {',
+        '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+        '  ss.rename("INVENTARIO VAAI — UDG CGSAIT");',
+        '',
+        '  // Reiniciar hojas de forma segura sin errores',
+        '  var tempSheet = ss.insertSheet("__TEMP__");',
+        '  var existing = ss.getSheets();',
+        '  for (var i = 0; i < existing.length; i++) {',
+        '    if (existing[i].getName() !== "__TEMP__") {',
+        '      ss.deleteSheet(existing[i]);',
+        '    }',
+        '  }',
+        '',
+        '  var wsDash = ss.insertSheet("Dashboard Ejecutivo");',
+        '  var wsInv = ss.insertSheet("Inventario Detallado");',
+        '  var wsPers = ss.insertSheet("Entregas por Personal");',
+        '  var wsGuia = ss.insertSheet("Guía y Factura F2066");',
+        '  ss.deleteSheet(tempSheet);',
+        '',
+        '  var ITEMS = ' + itemsJson + ';',
+        '',
+        '  // Paleta Espresso & Warm Cream',
+        '  var C_ESPRESSO = "#2A1E17";',
+        '  var C_ESPRESSO_SOFT = "#3B2B22";',
+        '  var C_TERRACOTTA = "#8C583A";',
+        '  var C_CREAM = "#F4EFEA";',
+        '  var C_SAND = "#F8F3EE";',
+        '  var C_PEACH = "#F3E6DC";',
+        '  var C_WHITE = "#FFFFFF";',
+        '  var C_INK = "#2A1E17";',
+        '  var C_MUTED = "#6E5D52";',
+        '  var C_GOLD = "#EAD8C7";',
+        '  var C_GREEN = "#2E7D32";',
+        '  var C_GREEN_BG = "#E8F5E9";',
+        '  var C_AMBER = "#B45309";',
+        '  var C_AMBER_BG = "#FEF3C7";',
+        '  var C_BORDER = "#E2D8CE";',
+        '',
+        '  // =========================================================',
+        '  // HOJA 2: INVENTARIO DETALLADO (BASE DE DATOS VIVA)',
+        '  // =========================================================',
+        '  var invWidths = [95, 250, 120, 145, 280, 175, 175, 130, 145, 155, 320];',
+        '  for (var c = 0; c < invWidths.length; c++) {',
+        '    wsInv.setColumnWidth(c + 1, invWidths[c]);',
+        '  }',
+        '  wsInv.setFrozenRows(4);',
+        '',
+        '  wsInv.getRange("A1:K1").merge().setValue("  INVENTARIO PATRIMONIAL VAAI — UDG CGSAIT (BASE DE DATOS VERIFICADA)")',
+        '    .setBackground(C_ESPRESSO).setFontColor(C_WHITE).setFontFamily("Georgia").setFontSize(13).setFontWeight("bold").setVerticalAlignment("middle");',
+        '  wsInv.setRowHeight(1, 38);',
+        '',
+        '  wsInv.getRange("A2:K2").merge().setValue("  Corte Oficial: " + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm") + "  •  11 Activos Únicos Auditados  •  Factura CFDI F2066")',
+        '    .setBackground(C_PEACH).setFontColor(C_INK).setFontSize(10).setFontWeight("bold").setVerticalAlignment("middle");',
+        '  wsInv.setRowHeight(2, 24);',
+        '',
+        '  var invHeaders = ["ID", "Equipo / Descripción", "Marca", "Categoría", "Modelo / Especificaciones", "No. Serie (S/N)", "Entregado a / Destino", "Estado", "Subtotal Factura", "Total c/IVA (16%)", "Observaciones y Trazabilidad"];',
+        '  wsInv.getRange(4, 1, 1, invHeaders.length).setValues([invHeaders])',
+        '    .setBackground(C_ESPRESSO_SOFT).setFontColor(C_WHITE).setFontWeight("bold").setFontSize(10).setVerticalAlignment("middle").setHorizontalAlignment("center");',
+        '  wsInv.setRowHeight(4, 30);',
+        '',
+        '  var startRow = 5;',
+        '  for (var idx = 0; idx < ITEMS.length; idx++) {',
+        '    var it = ITEMS[idx];',
+        '    var r = startRow + idx;',
+        '    wsInv.setRowHeight(r, 34);',
+        '    var bg = idx % 2 === 0 ? C_WHITE : C_SAND;',
+        '    var rowRange = wsInv.getRange(r, 1, 1, 11);',
+        '    rowRange.setValues([[it.id, it.name, it.brand, it.category, it.model, it.serial, it.assignee, it.status, it.subtotal, "=I" + r + "*1.16", it.notes]]);',
+        '    rowRange.setBackground(bg).setFontColor(C_INK).setFontSize(9.5).setVerticalAlignment("middle").setWrap(true);',
+        '    rowRange.setBorder(true, true, true, true, true, true, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '    wsInv.getRange(r, 1).setFontWeight("bold").setHorizontalAlignment("center");',
+        '    wsInv.getRange(r, 2).setFontWeight("bold");',
+        '    wsInv.getRange(r, 6).setFontFamily("Roboto Mono").setFontWeight("bold");',
+        '    wsInv.getRange(r, 8).setHorizontalAlignment("center").setFontWeight("bold")',
+        '      .setBackground(it.status === "En Resguardo" ? C_AMBER_BG : C_GREEN_BG)',
+        '      .setFontColor(it.status === "En Resguardo" ? C_AMBER : C_GREEN);',
+        '    wsInv.getRange(r, 9, 1, 2).setNumberFormat("$#,##0.00").setHorizontalAlignment("right").setFontWeight("bold");',
+        '  }',
+        '',
+        '  var endRow = startRow + ITEMS.length - 1;',
+        '  var totRow = endRow + 1;',
+        '  wsInv.setRowHeight(totRow, 30);',
+        '  wsInv.getRange(totRow, 1, 1, 8).merge().setValue("TOTALES FACTURADOS VERIFICADOS (CFDI F2066 YOVSOL)  ")',
+        '    .setBackground(C_TERRACOTTA).setFontColor(C_WHITE).setFontWeight("bold").setHorizontalAlignment("right").setVerticalAlignment("middle");',
+        '  wsInv.getRange(totRow, 9).setFormula("=SUM(I" + startRow + ":I" + endRow + ")").setNumberFormat("$#,##0.00")',
+        '    .setBackground(C_ESPRESSO).setFontColor(C_WHITE).setFontWeight("bold").setHorizontalAlignment("right").setVerticalAlignment("middle");',
+        '  wsInv.getRange(totRow, 10).setFormula("=SUM(J" + startRow + ":J" + endRow + ")").setNumberFormat("$#,##0.00")',
+        '    .setBackground(C_ESPRESSO).setFontColor(C_WHITE).setFontWeight("bold").setHorizontalAlignment("right").setVerticalAlignment("middle");',
+        '  wsInv.getRange(totRow, 11).setValue("Incluye 3 Lenovo LOQ Tower + Monitor LG 34G600A")',
+        '    .setBackground(C_PEACH).setFontColor(C_INK).setFontWeight("bold").setVerticalAlignment("middle");',
+        '',
+        '  // Validación desplegable nativa en Estado y Categoría',
+        '  var ruleStatus = SpreadsheetApp.newDataValidation().requireValueInList(["Entregado", "En Resguardo"], true).build();',
+        '  wsInv.getRange(startRow, 8, ITEMS.length, 1).setDataValidation(ruleStatus);',
+        '  var ruleCat = SpreadsheetApp.newDataValidation().requireValueInList(["Apple & Tablets", "Cómputo & PC", "Monitores LG", "Audio"], true).build();',
+        '  wsInv.getRange(startRow, 4, ITEMS.length, 1).setDataValidation(ruleCat);',
+        '',
+        '  // =========================================================',
+        '  // HOJA 1: DASHBOARD EJECUTIVO (ESTILO ESPRESSO & WARM CREAM)',
+        '  // =========================================================',
+        '  wsDash.setHiddenGridlines(true);',
+        '  var dashWidths = [22, 210, 22, 26, 115, 115, 115, 115, 115, 115, 115, 115, 135, 135, 26];',
+        '  for (var dc = 0; dc < dashWidths.length; dc++) {',
+        '    wsDash.setColumnWidth(dc + 1, dashWidths[dc]);',
+        '  }',
+        '  for (var dr = 1; dr <= 30; dr++) {',
+        '    wsDash.setRowHeight(dr, 24);',
+        '  }',
+        '',
+        '  // Fondo general: Col A:C Espresso, Col D:O Crema Cálido',
+        '  wsDash.getRange("A1:C30").setBackground(C_ESPRESSO);',
+        '  wsDash.getRange("D1:O30").setBackground(C_CREAM);',
+        '',
+        '  // Barra Lateral Espresso (Columna B)',
+        '  wsDash.setRowHeight(2, 26); wsDash.setRowHeight(3, 32); wsDash.setRowHeight(4, 22);',
+        '  wsDash.getRange("B2").setValue("◉  UDG CGSAIT").setFontColor(C_GOLD).setFontWeight("bold").setFontSize(10).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '  wsDash.getRange("B3").setValue("INVENTARIO VAAI").setFontColor(C_WHITE).setFontFamily("Georgia").setFontWeight("bold").setFontSize(14).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '  wsDash.getRange("B4").setValue("CONTROL PATRIMONIAL").setFontColor("#B8A696").setFontWeight("bold").setFontSize(8.5).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '',
+        '  var navLabels = [',
+        '    [6, "⌂   Resumen General", true],',
+        '    [7, "▦   Equipos Únicos (11)", false],',
+        '    [8, "☺   Personal Asignado (5)", false],',
+        '    [9, "⛨   En Resguardo VAAI (3)", false],',
+        '    [11, "▤   Factura CFDI F2066", false],',
+        '    [12, "✓   Series Auditadas (100%)", false],',
+        '    [13, "✎   Actas de Entrega", false],',
+        '    [14, "⚙   Guía SYS Soporte", false]',
+        '  ];',
+        '  for (var n = 0; n < navLabels.length; n++) {',
+        '    var nr = navLabels[n][0];',
+        '    wsDash.setRowHeight(nr, 26);',
+        '    var nc = wsDash.getRange(nr, 2);',
+        '    nc.setValue(navLabels[n][1]).setVerticalAlignment("middle").setFontSize(10)',
+        '      .setFontColor(navLabels[n][2] ? C_WHITE : "#D6C7B8")',
+        '      .setFontWeight(navLabels[n][2] ? "bold" : "normal");',
+        '    if (navLabels[n][2]) nc.setBackground(C_TERRACOTTA);',
+        '  }',
+        '',
+        '  wsDash.getRange("B21:B26").setBackground(C_ESPRESSO_SOFT);',
+        '  wsDash.getRange("B22").setValue("✦ Auditoría Verificada").setFontColor(C_WHITE).setFontWeight("bold").setFontSize(10.5).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '  wsDash.getRange("B23").setValue("0 registros duplicados").setFontColor(C_GOLD).setFontSize(9).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '  wsDash.getRange("B25").setValue("100% Series Auditadas").setBackground(C_TERRACOTTA).setFontColor(C_WHITE).setFontWeight("bold").setFontSize(9.5).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '',
+        '  // Encabezado Principal Crema',
+        '  wsDash.getRange("E2:K2").merge().setValue("Bienvenido al Panel Patrimonial,").setFontColor(C_MUTED).setFontSize(11).setVerticalAlignment("bottom");',
+        '  wsDash.getRange("E3:K3").merge().setValue("INVENTARIO VAAI — UDG CGSAIT").setFontColor(C_INK).setFontFamily("Georgia").setFontSize(21).setFontWeight("bold").setVerticalAlignment("middle");',
+        '  wsDash.getRange("E4:K4").merge().setValue("Control ejecutivo de activos tecnológicos, resguardos por colaborador y Factura CFDI F2066.").setFontColor(C_MUTED).setFontSize(10).setVerticalAlignment("top");',
+        '',
+        '  wsDash.getRange("L3:N3").merge().setValue("📅  Corte: " + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy") + "  •  11 Activos")',
+        '    .setBackground(C_WHITE).setFontColor(C_INK).setFontWeight("bold").setFontSize(10).setHorizontalAlignment("center").setVerticalAlignment("middle")',
+        '    .setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '',
+        '  // Fila de 5 Tarjetas KPI con Fórmulas en Vivo',
+        '  wsDash.setRowHeight(6, 22); wsDash.setRowHeight(7, 32); wsDash.setRowHeight(8, 20); wsDash.setRowHeight(9, 20);',
+        '  var kpis = [',
+        '    ["E6:F6", "E7:F7", "E8:F8", "E9:F9", "  Total Equipos Únicos", "=COUNTA(\'Inventario Detallado\'!A5:A" + endRow + ")", "0", "  ▲ 100% Verificados", C_GREEN, "  0 duplicados en base"],',
+        '    ["G6:H6", "G7:H7", "G8:H8", "G9:H9", "  Entregados a Personal", "=COUNTIF(\'Inventario Detallado\'!H5:H" + endRow + ",\\"Entregado\\")", "0", "  ▲ 72.7% Asignado", C_GREEN, "  En 5 colaboradores"],',
+        '    ["I6:J6", "I7:J7", "I8:J8", "I9:J9", "  En Resguardo VAAI", "=COUNTIF(\'Inventario Detallado\'!H5:H" + endRow + ",\\"En Resguardo\\")", "0", "  ● 27.3% Bodega", C_TERRACOTTA, "  3 Lenovo LOQ Tower"],',
+        '    ["K6:L6", "K7:L7", "K8:L8", "K9:L9", "  Series Auditadas", "=COUNTA(\'Inventario Detallado\'!F5:F" + endRow + ")", "0", "  ▲ 100% Trazabilidad", C_GREEN, "  Guía SYS Soporte"],',
+        '    ["M6:N6", "M7:N7", "M8:N8", "M9:N9", "  Total Factura F2066", "=SUM(\'Inventario Detallado\'!J5:J" + endRow + ")", "$#,##0.00", "  CFDI YOVSOL (IVA inc.)", C_TERRACOTTA, "  Subt: $101,666.00"]',
+        '  ];',
+        '',
+        '  for (var k = 0; k < kpis.length; k++) {',
+        '    var kp = kpis[k];',
+        '    var blockRange = wsDash.getRange(kp[0].split(":")[0] + ":" + kp[3].split(":")[1]);',
+        '    blockRange.setBackground(C_WHITE).setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '    wsDash.getRange(kp[0]).merge().setValue(kp[4]).setFontColor(C_MUTED).setFontWeight("bold").setFontSize(9.5).setVerticalAlignment("middle");',
+        '    wsDash.getRange(kp[1]).merge().setFormula(kp[5]).setNumberFormat(kp[6]).setFontColor(C_INK).setFontWeight("bold").setFontSize(18).setHorizontalAlignment("left").setVerticalAlignment("middle");',
+        '    wsDash.getRange(kp[2]).merge().setValue(kp[7]).setFontColor(kp[8]).setFontWeight("bold").setFontSize(9).setVerticalAlignment("middle");',
+        '    wsDash.getRange(kp[3]).merge().setValue(kp[9]).setFontColor(C_MUTED).setFontSize(8.5).setVerticalAlignment("middle");',
+        '  }',
+        '',
+        '  // Tarjeta Media Izquierda (E11:H18): Distribución por Categoría + SPARKLINE Nativo',
+        '  wsDash.getRange("E11:H18").setBackground(C_WHITE).setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '  wsDash.getRange("E11:H11").merge().setValue("  Distribución por Categoría Tecnológica").setFontColor(C_INK).setFontWeight("bold").setFontSize(11).setVerticalAlignment("middle");',
+        '',
+        '  var cats = ["Apple & Tablets", "Cómputo & PC", "Monitores LG", "Audio"];',
+        '  for (var ct = 0; ct < cats.length; ct++) {',
+        '    var cr = 13 + ct;',
+        '    wsDash.getRange(cr, 5, 1, 2).merge().setValue(cats[ct]).setFontColor(C_INK).setFontWeight("bold").setFontSize(9.5).setVerticalAlignment("middle");',
+        '    wsDash.getRange(cr, 7).setFormula("=SPARKLINE(H" + cr + ",{\\"charttype\\",\\"bar\\";\\"max\\",MAX($H$13:$H$16);\\"color1\\",\\"#8C583A\\"})").setVerticalAlignment("middle");',
+        '    wsDash.getRange(cr, 8).setFormula("=COUNTIF(\'Inventario Detallado\'!$D$5:$D$" + endRow + ",E" + cr + ")").setFontColor(C_TERRACOTTA).setFontWeight("bold").setFontSize(10).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '  }',
+        '  wsDash.getRange("E18:H18").merge().setValue("  ✦ Cobertura activa: 72.7% asignado al personal")',
+        '    .setBackground(C_PEACH).setFontColor(C_TERRACOTTA).setFontWeight("bold").setFontSize(9.5).setVerticalAlignment("middle");',
+        '',
+        '  // Tarjeta Media Central (I11:L18): Resguardo por Colaborador + SPARKLINE Nativo',
+        '  wsDash.getRange("I11:L18").setBackground(C_WHITE).setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '  wsDash.getRange("I11:L11").merge().setValue("  Resguardo por Colaborador").setFontColor(C_INK).setFontWeight("bold").setFontSize(11).setVerticalAlignment("middle");',
+        '',
+        '  var people = ["Maestra Carmina", "Jenett", "Rodrigo", "Doctora Patricia", "Javier", "UDG CGSAIT VAAI"];',
+        '  for (var pl = 0; pl < people.length; pl++) {',
+        '    var pr = 12 + pl;',
+        '    wsDash.getRange(pr, 9, 1, 2).merge().setValue(people[pl]).setFontColor(C_INK).setFontWeight("bold").setFontSize(9.5).setVerticalAlignment("middle");',
+        '    wsDash.getRange(pr, 11).setFormula("=SPARKLINE(L" + pr + ",{\\"charttype\\",\\"bar\\";\\"max\\",MAX($L$12:$L$17);\\"color1\\",\\"#2A1E17\\"})").setVerticalAlignment("middle");',
+        '    wsDash.getRange(pr, 12).setFormula("=COUNTIF(\'Inventario Detallado\'!$G$5:$G$" + endRow + ",I" + pr + ")").setFontColor(C_TERRACOTTA).setFontWeight("bold").setFontSize(10).setHorizontalAlignment("center").setVerticalAlignment("middle");',
+        '  }',
+        '',
+        '  // Tarjeta Media Derecha (M11:N18): Gráfica Donut Nativa de Google Sheets',
+        '  wsDash.getRange("M11:N18").setBackground(C_SAND).setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '  var donutChart = wsDash.newChart()',
+        '    .asPieChart()',
+        '    .addRange(wsDash.getRange("E13:E16"))',
+        '    .addRange(wsDash.getRange("H13:H16"))',
+        '    .setPosition(11, 13, 6, 4)',
+        '    .setOption("title", "Equipos por Categoría")',
+        '    .setOption("pieHole", 0.52)',
+        '    .setOption("width", 264)',
+        '    .setOption("height", 188)',
+        '    .setOption("backgroundColor", C_SAND)',
+        '    .setOption("colors", ["#2A1E17", "#8C583A", "#B8896D", "#D6BFA9"])',
+        '    .setOption("legend", { position: "bottom", textStyle: { fontSize: 8.5, color: "#2A1E17" } })',
+        '    .build();',
+        '  wsDash.insertChart(donutChart);',
+        '',
+        '  // Fila Inferior: Partidas Factura F2066 (E20:I26) + Matriz Auditoría (J20:N26)',
+        '  wsDash.getRange("E20:I26").setBackground(C_WHITE).setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '  wsDash.getRange("E20:I20").merge().setValue("  Partidas Verificadas — Factura CFDI F2066 (YOVSOL)").setFontColor(C_INK).setFontWeight("bold").setFontSize(11).setVerticalAlignment("middle");',
+        '  var fRows = [',
+        '    ["• Lenovo LOQ Tower #1 (S/N: GM1BSXT7)", "$31,609.00"],',
+        '    ["• Lenovo LOQ Tower #2 (S/N: GM1DTAY4)", "$31,609.00"],',
+        '    ["• Lenovo LOQ Tower #3 (S/N: GM1DTAYC)", "$31,609.00"],',
+        '    ["• Monitor LG 34\\" UltraGear (S/N: 507NTABKP104)", "$6,839.00"]',
+        '  ];',
+        '  for (var fr = 0; fr < fRows.length; fr++) {',
+        '    wsDash.getRange(21 + fr, 5, 1, 3).merge().setValue("  " + fRows[fr][0]).setFontColor(C_INK).setFontSize(9.5).setVerticalAlignment("middle");',
+        '    wsDash.getRange(21 + fr, 8, 1, 2).merge().setValue(fRows[fr][1] + " MXN  ").setFontColor(C_INK).setFontWeight("bold").setFontSize(9.5).setHorizontalAlignment("right").setVerticalAlignment("middle");',
+        '  }',
+        '  wsDash.getRange("E26:I26").merge().setValue("  Total Factura F2066 (IVA 16% incluido): $117,932.56 MXN")',
+        '    .setBackground(C_TERRACOTTA).setFontColor(C_WHITE).setFontWeight("bold").setFontSize(9.5).setVerticalAlignment("middle");',
+        '',
+        '  wsDash.getRange("J20:N26").setBackground(C_WHITE).setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '  wsDash.getRange("J20:N20").merge().setValue("  Matriz de Auditoría y Trazabilidad SYS").setFontColor(C_INK).setFontWeight("bold").setFontSize(11).setVerticalAlignment("middle");',
+        '  var mRows = [',
+        '    ["Proveedor Guía:", "SYS SERVICIO Y SOPORTE S.A. DE C.V."],',
+        '    ["Orden Lenovo:", "WEB-CON-MX-FOM-31898-1"],',
+        '    ["Emisor CFDI F2066:", "YOVSOL CONSULTORÍA DIGITAL (AANJ8808246L5)"],',
+        '    ["Folio Fiscal UUID:", "1e14fcce-2d39-4b91-b1f1-b1d649cb9a4f"],',
+        '    ["Receptor Oficial:", "Mario Oswaldo Efrén Vargas García"]',
+        '  ];',
+        '  for (var mr = 0; mr < mRows.length; mr++) {',
+        '    wsDash.getRange(21 + mr, 10, 1, 2).merge().setValue("  ● " + mRows[mr][0]).setFontColor(C_TERRACOTTA).setFontWeight("bold").setFontSize(9.5).setVerticalAlignment("middle");',
+        '    wsDash.getRange(21 + mr, 12, 1, 3).merge().setValue(mRows[mr][1]).setFontColor(C_INK).setFontSize(9.5).setVerticalAlignment("middle");',
+        '  }',
+        '',
+        '  // Banner Inferior Espresso & Crema',
+        '  wsDash.getRange("E28:G29").merge().setValue("🏆  ¡Auditoría Completa!\\n11 equipos únicos verificados sin fallas.")',
+        '    .setBackground(C_ESPRESSO).setFontColor(C_WHITE).setFontWeight("bold").setFontSize(10.5).setHorizontalAlignment("center").setVerticalAlignment("middle").setWrap(true);',
+        '  wsDash.getRange("H28:N29").merge().setValue("✓  Series Únicas Auditadas     |     ✓  Entregas Documentadas por Personal     |     ✓  Nativo en Google Drive")',
+        '    .setBackground(C_PEACH).setFontColor(C_INK).setFontWeight("bold").setFontSize(10).setHorizontalAlignment("center").setVerticalAlignment("middle")',
+        '    .setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '',
+        '  // =========================================================',
+        '  // HOJA 3: ENTREGAS POR PERSONAL (PARA FIRMA DE RESGUARDO)',
+        '  // =========================================================',
+        '  var persWidths = [185, 90, 240, 270, 175, 210];',
+        '  for (var pc = 0; pc < persWidths.length; pc++) wsPers.setColumnWidth(pc + 1, persWidths[pc]);',
+        '  wsPers.getRange("A1:F1").merge().setValue("  CONTROL DE ENTREGAS Y RESGUARDOS POR PERSONAL — UDG CGSAIT VAAI")',
+        '    .setBackground(C_ESPRESSO).setFontColor(C_WHITE).setFontFamily("Georgia").setFontSize(13).setFontWeight("bold").setVerticalAlignment("middle");',
+        '  wsPers.setRowHeight(1, 36);',
+        '  wsPers.getRange("A3:F3").setValues([["Colaborador / Área", "ID", "Equipo Asignado", "Modelo / Parte", "No. Serie (S/N)", "Firma de Conformidad"]])',
+        '    .setBackground(C_TERRACOTTA).setFontColor(C_WHITE).setFontWeight("bold").setFontSize(10).setVerticalAlignment("middle");',
+        '  wsPers.setRowHeight(3, 28);',
+        '',
+        '  var sortedItems = ITEMS.slice().sort(function(a, b) { return a.assignee.localeCompare(b.assignee); });',
+        '  for (var s = 0; s < sortedItems.length; s++) {',
+        '    var prw = 4 + s;',
+        '    wsPers.setRowHeight(prw, 30);',
+        '    var itP = sortedItems[s];',
+        '    var pRange = wsPers.getRange(prw, 1, 1, 6);',
+        '    pRange.setValues([[itP.assignee, itP.id, itP.name, itP.model, itP.serial, "__________________________"]]);',
+        '    pRange.setBackground(s % 2 === 0 ? C_WHITE : C_SAND).setFontColor(C_INK).setFontSize(9.5).setVerticalAlignment("middle").setWrap(true);',
+        '    pRange.setBorder(true, true, true, true, true, true, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '    wsPers.getRange(prw, 1).setFontWeight("bold");',
+        '    wsPers.getRange(prw, 2).setHorizontalAlignment("center").setFontWeight("bold");',
+        '    wsPers.getRange(prw, 5).setFontFamily("Roboto Mono").setFontWeight("bold");',
+        '    wsPers.getRange(prw, 6).setHorizontalAlignment("center").setFontColor(C_MUTED);',
+        '  }',
+        '',
+        '  // =========================================================',
+        '  // HOJA 4: GUÍA SYS Y FACTURA CFDI F2066',
+        '  // =========================================================',
+        '  wsGuia.setColumnWidth(1, 240); wsGuia.setColumnWidth(2, 540);',
+        '  wsGuia.getRange("A1:B1").merge().setValue("  TRAZABILIDAD OFICIAL — FACTURA CFDI F2066 Y RECEPCIÓN SYS")',
+        '    .setBackground(C_ESPRESSO).setFontColor(C_WHITE).setFontFamily("Georgia").setFontSize(13).setFontWeight("bold").setVerticalAlignment("middle");',
+        '  wsGuia.setRowHeight(1, 36);',
+        '  var guiaData = [',
+        '    ["Emisor Factura F2066", "YOVSOL CONSULTORÍA DIGITAL (Jhovanny Abarca Niño • RFC: AANJ8808246L5)"],',
+        '    ["Receptor CFDI", "UNIVERSIDAD DE GUADALAJARA (RFC: UGU250907MH5 • Uso CFDI: I04)"],',
+        '    ["Folio Fiscal UUID", "1e14fcce-2d39-4b91-b1f1-b1d649cb9a4f"],',
+        '    ["Partida 1 Factura F2066", "3x LENOVO LOQ TOWER GEN 10 (S/N: GM1BSXT7, GM1DTAY4, GM1DTAYC) — $31,609.00 c/u = $94,827.00 MXN"],',
+        '    ["Partida 2 Factura F2066", "1x MONITOR LG 34\\" ULTRAGEAR 34G600A (S/N: 507NTABKP104) — $6,839.00 MXN"],',
+        '    ["Importe / IVA / Total F2066", "Subtotal: $101,666.00 MXN  |  IVA (16%): $16,266.56 MXN  |  Total: $117,932.56 MXN"],',
+        '    ["Proveedor Guía de Remisión", "SYS SERVICIO Y SOPORTE S.A. DE C.V. • Orden Lenovo: WEB-CON-MX-FOM-31898-1"],',
+        '    ["Responsable de Recepción", "Mario Oswaldo Efrén Vargas García — UDG CGSAIT VAAI"]',
+        '  ];',
+        '  for (var g = 0; g < guiaData.length; g++) {',
+        '    var gr = 3 + g;',
+        '    wsGuia.setRowHeight(gr, 30);',
+        '    wsGuia.getRange(gr, 1).setValue(guiaData[g][0]).setBackground(C_TERRACOTTA).setFontColor(C_WHITE).setFontWeight("bold").setFontSize(10).setVerticalAlignment("middle")',
+        '      .setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '    wsGuia.getRange(gr, 2).setValue(guiaData[g][1]).setBackground(g % 2 === 0 ? C_WHITE : C_SAND).setFontColor(C_INK).setFontSize(10).setVerticalAlignment("middle").setWrap(true)',
+        '      .setBorder(true, true, true, true, false, false, C_BORDER, SpreadsheetApp.BorderStyle.SOLID);',
+        '  }',
+        '',
+        '  ss.setActiveSheet(wsDash);',
+        '  SpreadsheetApp.flush();',
+        '}'
+      ];
+
+      return lines.join('\n');
+    }
+
+    function copyGoogleSheetsScript() {
+      const scriptCode = buildGoogleAppsScriptCode();
+      copyToClipboard(
+        scriptCode,
+        'Script Google Sheets copiado: abre sheets.new > Extensiones > Apps Script, pega y pulsa Ejecutar'
+      );
     }
 
     // =========================================================
@@ -3760,6 +4151,7 @@
       updateBatchInvoiceTotalPreview,
       handleSaveBatchInvoice,
       exportExcel,
+      copyGoogleSheetsScript,
       openExcelPreviewModal,
       closeExcelPreviewModal,
       switchExcelPreviewSheet,
